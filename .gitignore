@@ -1,0 +1,14 @@
+# Workflow / OS noise
+.DS_Store
+Thumbs.db
+*.log
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# Local screenshots / scratch
+screenshots/
+uploads/
+.design-canvas.state.json

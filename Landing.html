@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>跟读侠 Reader Coach · 把任何英文文章变成一节跟读课</title>
+<meta name="description" content="粘贴一篇英文文章，自动断句、按 CET-4 到 GRE 五档染色、悬停查中文释义、分段朗读。给备考与外刊读者的轻量精读工具。" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Source+Serif+Pro:ital,wght@0,400;0,500;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="landing.css" />
+</head>
+<body>
+
+<!-- ── Nav ────────────────────────────────────────────────── -->
+<nav class="nav" id="nav">
+  <a href="#top" class="brand">
+    <span class="brand-dot"></span>
+    Reader Coach
+    <span class="brand-cn">· 跟读侠</span>
+  </a>
+  <div class="nav-spacer"></div>
+  <div class="nav-links">
+    <a href="#how">如何使用</a>
+    <a href="#levels">难度分级</a>
+    <a href="#features">核心功能</a>
+    <a href="#roadmap">路线图</a>
+  </div>
+  <a href="App.html" class="nav-cta">
+    打开网页版
+    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+  </a>
+</nav>
+
+<main id="top">
+
+<!-- ── Hero ───────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-eyebrow">English reading practice · 原型版 v0.1</div>
+
+    <h1>
+      把任何英文文章<br>
+      变成一节<em>跟读课</em>。
+    </h1>
+
+    <p class="lede">
+      粘贴一篇外刊、一段课文、一篇散文，跟读侠会自动按一口气可读完的节奏切段、把 CET-4 到 GRE 的难词分五档染色、朗读全文，并允许你重读任意一段或框选任意一句重新跟读。无注册，无登录，打开即用。
+    </p>
+
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="App.html">
+        立即打开网页版
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+      <a class="btn btn-ghost" href="#how">看看怎么用</a>
+    </div>
+
+    <div class="hero-meta">
+      <span><span class="hero-meta-dot" style="display:inline-block;vertical-align:1px;margin-right:6px;width:5px;height:5px;border-radius:99px;background:#10b981;"></span>原型已上线 · 双击即开</span>
+      <span>·</span>
+      <span>内置 1500 词分级词典</span>
+      <span>·</span>
+      <span>浏览器内置 TTS + 云端音色可插</span>
+    </div>
+
+    <!-- ── Hero demo card ── -->
+    <div class="hero-demo">
+      <div class="hero-demo-kicker">Live preview · The Library at Night</div>
+      <p class="paragraph">
+        Shadows pool between the <span class="lvl lvl-kaoyan" id="demoWord">stacks</span>, and the spines of the books seem to lean forward, eager to be noticed. A <span class="lvl lvl-gre">clandestine</span> conversation begins — one that has, in some form, been going on for centuries.
+      </p>
+      <div class="hero-demo-foot">
+        <button class="hero-demo-play" id="demoPlay" aria-label="play">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <span class="hero-demo-time">0:14</span>
+        <span class="hero-demo-progress"><span></span></span>
+        <span class="hero-demo-time">0:36</span>
+        <span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-3);">
+          <span style="font-family:'JetBrains Mono',monospace;padding:2px 6px;border:1px solid var(--rule);border-radius:4px;">L</span>
+          重读本段
+        </span>
+      </div>
+
+      <!-- Pinned hover tooltip on `stacks` -->
+      <div class="demo-tooltip" id="demoTooltip">
+        <div class="dt-head">
+          <span class="dt-word">stacks</span>
+          <span class="dt-pos">n.</span>
+          <span class="dt-spacer"></span>
+          <span class="dt-badge" style="color:var(--kaoyan);">
+            <span class="dot" style="background:var(--kaoyan);"></span>
+            考研
+          </span>
+        </div>
+        <div class="dt-gloss">书架；堆，叠</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── How it works ───────────────────────────────────────── -->
+<section class="section" id="how">
+  <div class="container">
+    <div class="section-eyebrow">How it works</div>
+    <h2 class="section-title serif">三步，从一段文字到一节课。</h2>
+    <p class="section-sub">从粘贴到开口跟读，平均只需要 5 秒。没有配置项，没有「请先创建项目」。</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num"><em>i.</em>&nbsp;粘贴</div>
+        <h3>把文章贴进来</h3>
+        <p>支持任何长度的英文文本——外刊段落、考研真题、一整篇散文。也支持拖拽 .txt 文件。</p>
+        <div class="step-vis">
+          <code>The fluorescent lights hum overhead,
+a low drone that no one notices
+in daylight. Shadows pool between
+the stacks...</code>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num"><em>ii.</em>&nbsp;解析</div>
+        <h3>智能断句 + 难词分级</h3>
+        <p>启发式断句算法保证每段 8–22 词，正好是一口气能读完的长度；同时按五档难度给生词染色。</p>
+        <div class="step-vis">
+          <div class="seg-line"><span class="seg-num">01</span><span class="seg-text">There is a peculiar magic to a library…</span><span class="seg-bar"><span style="width:100%;"></span></span></div>
+          <div class="seg-line"><span class="seg-num">02</span><span class="seg-text">The fluorescent lights hum overhead…</span><span class="seg-bar"><span style="width:70%;"></span></span></div>
+          <div class="seg-line"><span class="seg-num">03</span><span class="seg-text">Shadows pool between the stacks…</span><span class="seg-bar"><span style="width:55%;"></span></span></div>
+          <div class="seg-line"><span class="seg-num">04</span><span class="seg-text">A clandestine conversation begins…</span><span class="seg-bar"><span style="width:30%;"></span></span></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num"><em>iii.</em>&nbsp;跟读</div>
+        <h3>分段朗读，随时回放</h3>
+        <p>每段读完都会浮出【重读本段】【继续整篇】两个按钮。鼠标框选任意句子，立刻能听到 TTS 重新朗读这段。</p>
+        <div class="step-vis" style="background:#fff;border-style:solid;">
+          <div style="font-size:13px;color:var(--ink);margin-bottom:10px;line-height:1.6;">
+            …the spines of the books seem to lean forward, eager to be noticed.
+          </div>
+          <div style="display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--ink);border-radius:999px;background:var(--paper);font-size:11.5px;color:var(--ink);">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="var(--accent)"><path d="M11 5L6 9H2v6h4l5 4V5z"/></svg>
+            重读所选 · 11 词
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Difficulty levels ──────────────────────────────────── -->
+<section class="section" id="levels">
+  <div class="container">
+    <div class="section-eyebrow">Five-tier difficulty</div>
+    <h2 class="section-title serif">看一眼就知道这篇文章<br>对你是不是合适。</h2>
+    <p class="section-sub">所有生词被分到 CET-4、CET-6、考研、雅思托福、GRE 五个档位。颜色不是装饰，是给你做选择的工具：难词太多就换一篇，太少就升一级。</p>
+
+    <div class="levels-grid">
+      <div class="lvl-card">
+        <div class="lvl-dot" style="background:var(--cet4);">4</div>
+        <div class="lvl-name">CET-4</div>
+        <div class="lvl-example"><span class="lvl lvl-cet4">absorb</span></div>
+        <div class="lvl-gloss">v. 吸收</div>
+        <div class="lvl-meta"><span>~400 词</span><span>淡蓝 #6EC1FF</span></div>
+      </div>
+      <div class="lvl-card">
+        <div class="lvl-dot" style="background:var(--cet6);">6</div>
+        <div class="lvl-name">CET-6</div>
+        <div class="lvl-example"><span class="lvl lvl-cet6">acknowledge</span></div>
+        <div class="lvl-gloss">v. 承认</div>
+        <div class="lvl-meta"><span>~400 词</span><span>紫色 #A78BFA</span></div>
+      </div>
+      <div class="lvl-card">
+        <div class="lvl-dot" style="background:var(--kaoyan);">研</div>
+        <div class="lvl-name">考研</div>
+        <div class="lvl-example"><span class="lvl lvl-kaoyan">abate</span></div>
+        <div class="lvl-gloss">v. 减轻</div>
+        <div class="lvl-meta"><span>~300 词</span><span>粉色 #F472B6</span></div>
+      </div>
+      <div class="lvl-card">
+        <div class="lvl-dot" style="background:var(--ielts);">雅</div>
+        <div class="lvl-name">雅思托福</div>
+        <div class="lvl-example"><span class="lvl lvl-ielts">photosynthesis</span></div>
+        <div class="lvl-gloss">n. 光合作用</div>
+        <div class="lvl-meta"><span>~250 词</span><span>橙色 #FB923C</span></div>
+      </div>
+      <div class="lvl-card">
+        <div class="lvl-dot" style="background:var(--gre);">G</div>
+        <div class="lvl-name">GRE</div>
+        <div class="lvl-example"><span class="lvl lvl-gre">aberration</span></div>
+        <div class="lvl-gloss">n. 反常</div>
+        <div class="lvl-meta"><span>~200 词</span><span>红色 #EF4444</span></div>
+      </div>
+    </div>
+
+    <!-- Threshold demo -->
+    <div class="threshold-demo">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:18px;">
+        <div>
+          <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-3);margin-bottom:6px;">Try a threshold</div>
+          <div style="font-family:'GT Sectra','Source Serif Pro',Georgia,serif;font-size:20px;color:var(--ink);">同一段文字，不同基线的样子</div>
+        </div>
+        <div class="threshold-bar" role="tablist">
+          <button data-th="cet4">≥ CET-4</button>
+          <button data-th="cet6" class="active">≥ CET-6</button>
+          <button data-th="kaoyan">≥ 考研</button>
+          <button data-th="gre">≥ GRE</button>
+        </div>
+      </div>
+      <p class="threshold-paragraph" id="thresholdPara">
+        There is a <span class="lvl lvl-cet6" data-lvl="cet6">peculiar</span> magic to a library after the last visitor has gone. The <span class="lvl lvl-ielts" data-lvl="ielts">fluorescent</span> lights <span class="lvl lvl-cet6" data-lvl="cet6">hum</span> overhead, a low <span class="lvl lvl-gre" data-lvl="gre">drone</span> that no one notices in daylight. Shadows pool between the <span class="lvl lvl-kaoyan" data-lvl="kaoyan">stacks</span>, and the spines of the books seem to lean forward, eager to be noticed. A <span class="lvl lvl-gre" data-lvl="gre">clandestine</span> conversation begins, one that has, in some form, been going on for centuries.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ── Features ───────────────────────────────────────────── -->
+<section class="section" id="features">
+  <div class="container">
+    <div class="section-eyebrow">Core features</div>
+    <h2 class="section-title serif">为「真的跟读」而设计。</h2>
+    <p class="section-sub">每一个交互细节，都是为了让你的注意力留在听、读、模仿这件事上，而不是在工具栏里翻找按钮。</p>
+
+    <div class="features">
+      <div class="feat">
+        <div class="feat-num">01 / IMPORTER</div>
+        <h4>粘贴即开始</h4>
+        <p>不必注册、不必登录、不必新建项目。粘贴一段英文，立刻可以开始跟读练习。也支持拖拽 .txt 文件。</p>
+      </div>
+      <div class="feat">
+        <div class="feat-num">02 / SEGMENTER</div>
+        <h4>智能断句</h4>
+        <p>启发式算法把每段控制在 8–22 词——正好是成年人一口气能读完的长度。逗号、分号、引号、缩写都被妥善处理。</p>
+      </div>
+      <div class="feat">
+        <div class="feat-num">03 / TOOLTIP</div>
+        <h4>悬停查词，不打断</h4>
+        <p>鼠标移到下划线单词上立刻看到中文释义和难度档。移开自动关闭。不点击，不跳转，不离开当前位置。</p>
+      </div>
+      <div class="feat">
+        <div class="feat-num">04 / PLAYER</div>
+        <h4>段尾按钮</h4>
+        <p>每段读完会浮出【重读本段】【继续整篇】。配合 <kbd>L</kbd>（replay） <kbd>N</kbd>（next） <kbd>Space</kbd>（pause）等快捷键。</p>
+      </div>
+      <div class="feat">
+        <div class="feat-num">05 / SELECTION</div>
+        <h4>框选重读</h4>
+        <p>鼠标拖选任意句子或段落，浮动工具栏立刻弹出【重读所选】。让重复练习变得轻量且无摩擦。</p>
+      </div>
+      <div class="feat">
+        <div class="feat-num">06 / LEMMATIZER</div>
+        <h4>词形还原</h4>
+        <p>libraries → library，accumulated → accumulate。后缀剥离器优先匹配原词，再退化为 lemma；保证只「漏标」不「错标」。</p>
+      </div>
+      <div class="feat">
+        <div class="feat-num">07 / TTS ADAPTER</div>
+        <h4>多家朗读引擎</h4>
+        <p>默认走浏览器内置 Web Speech，无需任何配置。<br>预留 ElevenLabs / Azure Speech / OpenAI TTS 接入位。</p>
+      </div>
+      <div class="feat">
+        <div class="feat-num">08 / THRESHOLD</div>
+        <h4>个性化难度阈值</h4>
+        <p>过了 CET-6 的同学可以隐藏前两档颜色，只看考研、雅思、GRE 的难词；初学者反过来一档不漏。</p>
+      </div>
+      <div class="feat">
+        <div class="feat-num">09 / OFFLINE</div>
+        <h4>本地优先</h4>
+        <p>词典内嵌在前端，断句和染色完全在浏览器里完成。零网络请求，零延迟。地铁里也能用。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Roadmap ────────────────────────────────────────────── -->
+<section class="section" id="roadmap">
+  <div class="container">
+    <div class="section-eyebrow">Roadmap</div>
+    <h2 class="section-title serif">从单文件原型<br>到完整的精读伙伴。</h2>
+    <p class="section-sub">公开陈列我们正在走的每一步。每个 Phase 的功能与时间线都写在这里——做了什么、还差什么，没有藏着。</p>
+
+    <div class="roadmap">
+
+      <div class="phase active">
+        <div class="phase-meta">
+          <span class="phase-label">Phase 0</span>
+          <span class="phase-when">本周 · 2026-05</span>
+          <span class="phase-tag">原型 · 已发布</span>
+        </div>
+        <div class="phase-body">
+          <h4>单文件 HTML 原型</h4>
+          <p>双击即开、无依赖、无后端。把核心闭环跑通：导入 → 断句 → 染色 → 朗读 → 段尾按钮 → 框选重读。</p>
+          <ul>
+            <li>内嵌约 1500 词的五档分级词典</li>
+            <li>默认 Web Speech API；云端 TTS 接入位预留</li>
+            <li>设置自动存 localStorage</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-meta">
+          <span class="phase-label">Phase 1</span>
+          <span class="phase-when">2026 Q3 · 4 周</span>
+          <span class="phase-tag">MVP</span>
+        </div>
+        <div class="phase-body">
+          <h4>MVP · 自有后端 + 远程词典</h4>
+          <p>前端升级为 React + Vite + Tailwind；轻量 Node 后端做 /api/tts 代理 ElevenLabs，前端零 Key 暴露。词典从远程 JSON 拉取，按级别懒加载，覆盖到约 1.5 万词。</p>
+          <ul>
+            <li>键盘快捷键：<kbd>Space</kbd> 暂停 · <kbd>L</kbd> 重读 · <kbd>N</kbd> 下一段</li>
+            <li>IndexedDB 缓存远程词条</li>
+            <li>移动端响应式适配</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-meta">
+          <span class="phase-label">Phase 2</span>
+          <span class="phase-when">2026 Q4 · 3 个月</span>
+          <span class="phase-tag">V1 正式版</span>
+        </div>
+        <div class="phase-body">
+          <h4>账号 + 生词本 + 听写模式</h4>
+          <p>把跟读侠从「工具」做成「伙伴」。引入账号体系、生词本、复习算法、句子级 word-by-word 高亮。</p>
+          <ul>
+            <li>听写模式：隐藏文本 → 打字回放 → diff 标红</li>
+            <li>生词本导出 CSV / Anki 卡片</li>
+            <li>音频按 hash 复用与缓存</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-meta">
+          <span class="phase-label">Phase 3</span>
+          <span class="phase-when">长期</span>
+          <span class="phase-tag">远景</span>
+        </div>
+        <div class="phase-body">
+          <h4>个性化 · 发音评分 · 社区</h4>
+          <p>LLM 根据你的生词本智能挑选合适难度的外刊；接入 Speechace / Azure Pronunciation Assessment 做发音评分；让大家可以上传自己的录音互相点评。</p>
+          <ul>
+            <li>跟读计划：每日推送，按难度递增</li>
+            <li>发音评分与气口建议</li>
+            <li>社区跟读墙</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── Final CTA ──────────────────────────────────────────── -->
+<section style="padding: 96px 0 24px;">
+  <div class="cta-block">
+    <h2>所以，<em>开始读吧</em>。</h2>
+    <p>原型阶段，免费，无需注册。打开网页粘贴一段英文，10 秒后你就在跟读了。</p>
+    <div style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;">
+      <a class="btn btn-primary" href="App.html">
+        立即打开网页版
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+      <a class="btn btn-ghost" href="Reader Coach.html">查看 4 个视觉方向</a>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div>© 2026 Reader Coach · 跟读侠 · v0.1 prototype</div>
+  <div class="footer-links">
+    <a href="App.html">网页版</a>
+    <a href="Reader Coach.html">设计稿</a>
+    <a href="#roadmap">路线图</a>
+    <a href="#top">回到顶部</a>
+  </div>
+</footer>
+
+</main>
+
+<script>
+  // Sticky nav border on scroll
+  const nav = document.getElementById('nav');
+  const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 8);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // Hero demo: pin a tooltip on the `stacks` word and animate its position
+  // even on resize.
+  function pinTooltip() {
+    const word = document.getElementById('demoWord');
+    const tip = document.getElementById('demoTooltip');
+    if (!word || !tip) return;
+    const wr = word.getBoundingClientRect();
+    const pr = word.offsetParent.getBoundingClientRect();
+    tip.style.left = (wr.left - pr.left + wr.width / 2) + 'px';
+    tip.style.top  = (wr.top - pr.top) + 'px';
+  }
+  window.addEventListener('load', pinTooltip);
+  window.addEventListener('resize', pinTooltip);
+
+  // Hero demo play button — toggle visual state.
+  const playBtn = document.getElementById('demoPlay');
+  let playing = false;
+  playBtn?.addEventListener('click', () => {
+    playing = !playing;
+    playBtn.innerHTML = playing
+      ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>'
+      : '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+  });
+
+  // Threshold toggle — fade out words below the chosen level.
+  const tiers = ['cet4','cet6','kaoyan','ielts','gre'];
+  const buttons = document.querySelectorAll('.threshold-bar button');
+  buttons.forEach(b => {
+    b.addEventListener('click', () => {
+      buttons.forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      const th = b.dataset.th;
+      const minIdx = tiers.indexOf(th);
+      document.querySelectorAll('#thresholdPara .lvl').forEach(w => {
+        const lvl = w.dataset.lvl;
+        const idx = tiers.indexOf(lvl);
+        if (idx < minIdx) {
+          w.style.background = 'transparent';
+          w.style.boxShadow = 'none';
+          w.classList.add('faded');
+        } else {
+          w.style.background = '';
+          w.classList.remove('faded');
+        }
+      });
+    });
+  });
+
+  // Smooth scrolling for nav anchors.
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', (e) => {
+      const t = document.querySelector(a.getAttribute('href'));
+      if (t) { e.preventDefault(); window.scrollTo({ top: t.offsetTop - 60, behavior: 'smooth' }); }
+    });
+  });
+</script>
+
+<style>
+  /* Faded threshold words: keep underline color, drop the highlight. */
+  .lvl.faded { color: var(--ink-3); }
+  .lvl.faded::after { display: none; }
+</style>
+
+</body>
+</html>

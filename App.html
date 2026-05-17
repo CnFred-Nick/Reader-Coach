@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>跟读侠 · 网页版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Source+Serif+Pro:ital,wght@0,400;0,500;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css" />
+</head>
+<body>
+
+<!-- ── Top bar ───────────────────────────────────────────── -->
+<header class="bar" id="bar">
+  <a class="brand" href="Landing.html">
+    <span class="brand-dot"></span>
+    Reader Coach
+    <span class="brand-cn">· 跟读侠</span>
+  </a>
+  <div class="bar-spacer"></div>
+
+  <!-- Stats — only shown after parsing. -->
+  <div class="bar-stat" id="statWords" hidden><b id="statTotal">0</b>&nbsp;词</div>
+  <div class="bar-stat" id="statSegs"  hidden><b id="statSegN">0</b>&nbsp;段</div>
+  <div class="bar-stat" id="statFlag"  hidden><b id="statFlagN">0</b>&nbsp;难词</div>
+
+  <button class="bar-btn" id="btnSample">载入示例</button>
+  <button class="bar-btn" id="btnClear" hidden>清空</button>
+
+  <div class="bar-wrap">
+    <button class="bar-btn" id="btnSettings" aria-haspopup="true">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      设置
+    </button>
+    <!-- Settings popover -->
+    <div class="popover" id="settings">
+      <h5>朗读</h5>
+      <div class="row">
+        <label for="cfgVoice">音色</label>
+        <select id="cfgVoice"></select>
+      </div>
+      <div class="row">
+        <label>语速 <span id="cfgRateLabel" style="color:var(--ink-3);font-family:'JetBrains Mono',monospace;font-size:12px;">1.0×</span></label>
+        <input id="cfgRate" type="range" min="0.6" max="1.5" step="0.05" value="1.0" style="flex:0 0 130px;">
+      </div>
+      <div class="row">
+        <label>段间停顿 <span id="cfgGapLabel" style="color:var(--ink-3);font-family:'JetBrains Mono',monospace;font-size:12px;">400ms</span></label>
+        <input id="cfgGap" type="range" min="0" max="2000" step="100" value="400" style="flex:0 0 130px;">
+      </div>
+
+      <h5 style="margin-top:14px;">显示</h5>
+      <div class="row">
+        <label>起始难度</label>
+        <div class="seg-toggle" id="cfgThreshold">
+          <button data-th="cet4" class="on">CET-4</button>
+          <button data-th="cet6">CET-6</button>
+          <button data-th="kaoyan">考研</button>
+          <button data-th="ielts">雅思</button>
+          <button data-th="gre">GRE</button>
+        </div>
+      </div>
+      <div class="row" style="font-size:11.5px;color:var(--ink-3);">
+        所有设置自动保存在本机浏览器
+      </div>
+    </div>
+  </div>
+
+  <button class="bar-btn primary" id="btnRead" disabled>
+    <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+    开始朗读
+  </button>
+</header>
+
+<!-- ── Empty state ───────────────────────────────────────── -->
+<main id="main">
+  <section class="empty" id="empty">
+    <h1>把任何英文文章<br>变成一节<em>跟读课</em>。</h1>
+    <p>粘贴一段英文（也可拖拽 .txt 进来）。我们会替你断句、染色，并按一段一口气的节奏朗读。</p>
+    <div class="paste-wrap">
+      <textarea id="paste" class="paste"
+        placeholder="在这里粘贴一段英文文章，比如一段外刊报道、一篇散文，或者今天的考研真题阅读…"></textarea>
+      <div class="paste-foot">
+        <span class="hint">无注册 · 无需登录 · 文本不离开你的浏览器</span>
+        <button class="bar-btn" id="btnLoadSample2">载入示例</button>
+        <button class="bar-btn primary" id="btnParse" disabled>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          解析并朗读
+        </button>
+      </div>
+    </div>
+    <div class="empty-tips">
+      <span><kbd>⌘</kbd> + <kbd>V</kbd> 直接粘贴 · <kbd>Enter</kbd> 解析 · <kbd>Space</kbd> 播放/暂停</span>
+    </div>
+  </section>
+
+  <!-- ── Article view ── -->
+  <section id="article" hidden>
+    <div class="article-head">
+      <div class="article-eyebrow" id="articleKicker">Imported · just now</div>
+      <h1 class="article-title" contenteditable="true" id="articleTitle" spellcheck="false">Untitled passage</h1>
+      <div class="article-meta">
+        <span id="metaWords">0 words</span>
+        <span class="dot"></span>
+        <span id="metaSegs">0 segments</span>
+        <span class="dot"></span>
+        <span id="metaThreshold">threshold ≥ CET-4</span>
+        <span class="dot"></span>
+        <span id="metaCounts" style="display:inline-flex;align-items:center;gap:8px;"></span>
+      </div>
+    </div>
+    <div id="segments"></div>
+  </section>
+</main>
+
+<!-- Gloss popover -->
+<div class="gloss" id="gloss">
+  <div class="gloss-head">
+    <span class="gloss-word" id="glossWord">word</span>
+    <span class="gloss-pos"  id="glossPos">adj.</span>
+    <span class="gloss-spacer"></span>
+    <span class="gloss-badge" id="glossBadge"><span class="dot"></span><span id="glossLevel"></span></span>
+  </div>
+  <div class="gloss-text" id="glossText">释义</div>
+</div>
+
+<!-- Selection bar -->
+<div class="sel-bar" id="selBar">
+  <button id="selBtn">
+    <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+    重读所选
+    <span class="sel-count" id="selCount">0 词</span>
+  </button>
+</div>
+
+<!-- Transport -->
+<div class="transport" id="transport">
+  <button id="trPrev" title="上一段">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+  </button>
+  <button class="play" id="trPlay" title="播放 / 暂停 · Space">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+  </button>
+  <button id="trNext" title="下一段">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 6v12l8.5-6z"/></svg>
+  </button>
+  <div class="info">
+    <span class="pos" id="trPos">00/00</span>
+    <span class="track"><span id="trTrack"></span></span>
+    <span class="pos" id="trTime">0:00</span>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Scripts -->
+<script src="dictionary.js"></script>
+<script src="reader.js"></script>
+
+<script>
+(() => {
+  // ── DOM refs ────────────────────────────────────────────
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => Array.from(document.querySelectorAll(s));
+  const bar     = $('#bar');
+  const main    = $('#main');
+  const empty   = $('#empty');
+  const paste   = $('#paste');
+  const article = $('#article');
+  const titleEl = $('#articleTitle');
+  const kickerEl= $('#articleKicker');
+  const segsEl  = $('#segments');
+  const gloss   = $('#gloss');
+  const selBar  = $('#selBar');
+  const transport = $('#transport');
+  const settings = $('#settings');
+  const toastEl = $('#toast');
+
+  // ── Config ──────────────────────────────────────────────
+  const config = Object.assign(
+    { rate: 1.0, gap: 400, voiceURI: '', threshold: 'cet4' },
+    JSON.parse(localStorage.getItem('rc-config') || '{}')
+  );
+  const saveConfig = () => localStorage.setItem('rc-config', JSON.stringify(config));
+
+  // ── State ───────────────────────────────────────────────
+  let segments = [];
+  let player = null;
+
+  const SAMPLE_TITLE = 'The Library at Night';
+  const SAMPLE_TEXT = `There is a peculiar magic to a library after the last visitor has gone. The fluorescent lights hum overhead, a low drone that no one notices in daylight. Shadows pool between the stacks, and the spines of the books seem to lean forward, eager to be noticed. A clandestine conversation begins, one that has, in some form, been going on for centuries.
+
+Borges, who was both a librarian and blind, imagined paradise as a kind of library. He understood that books are not merely repositories of information, but sanctuaries of attention. To trespass gently on the lives of strangers who have long since gone to bed is, in a way, an act of reverence.
+
+The custodian switches off the reading lamps one by one, and the building exhales. In that exhale you can hear, if you listen, the accumulated whispers of every reader who ever sat there. It is, perhaps, the closest thing we have to a congregation of ghosts that is also kind.`;
+
+  // ── Sticky bar shadow ───────────────────────────────────
+  const onScroll = () => bar.classList.toggle('scrolled', window.scrollY > 8);
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  // ── Parse pipeline ──────────────────────────────────────
+  function parseAndShow(text, title) {
+    if (!text.trim()) return;
+    segments = Reader.renderArticle(text);
+    segsEl.innerHTML = '';
+    segments.forEach(s => segsEl.appendChild(s.el));
+    const stats = Reader.articleStats(segments);
+
+    // Title — try to extract first line if it looks short and titleish,
+    // else fall back to a sensible default.
+    let inferred = title;
+    if (!inferred) {
+      const firstLine = text.trim().split(/\n+/)[0];
+      if (firstLine && firstLine.length < 80 && !/[.!?]$/.test(firstLine)) {
+        inferred = firstLine.replace(/^#+\s*/, '');
+      } else {
+        inferred = 'Untitled passage';
+      }
+    }
+    titleEl.textContent = inferred;
+    kickerEl.textContent = `Imported · just now · ${segments.length} 段 · ${stats.total} 词`;
+
+    // Meta line
+    $('#metaWords').textContent = `${stats.total} words`;
+    $('#metaSegs').textContent  = `${segments.length} segments`;
+    $('#metaThreshold').textContent = `threshold ≥ ${TIER_LABEL[config.threshold]}`;
+    $('#metaCounts').innerHTML = TIER_ORDER.map(t => stats.counts[t]
+      ? `<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:6px;height:6px;border-radius:99px;background:${TIER_COLOR[t]};"></span>${stats.counts[t]}</span>`
+      : '').filter(Boolean).join('  ');
+
+    // Stats in top bar
+    $('#statWords').hidden = $('#statSegs').hidden = $('#statFlag').hidden = false;
+    $('#statTotal').textContent = stats.total;
+    $('#statSegN').textContent  = segments.length;
+    $('#statFlagN').textContent = stats.flagged;
+
+    // Threshold + show
+    Reader.applyThreshold(segsEl, config.threshold);
+    empty.hidden = true;
+    article.hidden = false;
+    $('#btnRead').disabled = false;
+    $('#btnClear').hidden = false;
+
+    // Build player
+    if (player) player.stop();
+    player = Reader.createPlayer({
+      segments, root: segsEl, config,
+      onProgress: (idx, t) => {
+        const total = segments.reduce((a,s) => a + s.wordCount / (2.6 * config.rate), 0);
+        const done = segments.slice(0, idx).reduce((a,s) => a + s.wordCount / (2.6 * config.rate), 0)
+          + segments[idx].wordCount / (2.6 * config.rate) * t;
+        $('#trTrack').style.width = (done / total * 100) + '%';
+        $('#trPos').textContent = `${String(idx+1).padStart(2,'0')}/${String(segments.length).padStart(2,'0')}`;
+        const mm = (x) => `${Math.floor(x/60)}:${String(Math.floor(x%60)).padStart(2,'0')}`;
+        $('#trTime').textContent = `${mm(done)} / ${mm(total)}`;
+      },
+      onSegmentChange: (idx) => {
+        $('#trPos').textContent = `${String(idx+1).padStart(2,'0')}/${String(segments.length).padStart(2,'0')}`;
+      },
+    });
+
+    transport.classList.add('show');
+
+    // Click any segment to jump to it.
+    segsEl.querySelectorAll('.seg').forEach((el, i) => {
+      el.addEventListener('click', (e) => {
+        // Don't jump if the click hit a tail button — those have their own handlers.
+        if (e.target.closest('.btn-tail') || e.target.closest('.word')) return;
+        player.jumpTo(i);
+      });
+    });
+    // Tail buttons.
+    segsEl.addEventListener('click', (e) => {
+      const b = e.target.closest('.btn-tail');
+      if (!b) return;
+      const act = b.dataset.act;
+      if (act === 'replay') player.replay();
+      else if (act === 'next') player.next();
+    });
+  }
+
+  // ── Sample / paste / clear ──────────────────────────────
+  function loadSample() {
+    paste.value = SAMPLE_TEXT;
+    $('#btnParse').disabled = false;
+    parseAndShow(SAMPLE_TEXT, SAMPLE_TITLE);
+    // Start TTS after a beat so voices are loaded.
+    setTimeout(() => player.play(), 60);
+  }
+  $('#btnSample').addEventListener('click', loadSample);
+  $('#btnLoadSample2').addEventListener('click', loadSample);
+
+  $('#btnClear').addEventListener('click', () => {
+    if (player) player.stop();
+    paste.value = '';
+    article.hidden = true;
+    empty.hidden = false;
+    $('#statWords').hidden = $('#statSegs').hidden = $('#statFlag').hidden = true;
+    $('#btnRead').disabled = true;
+    $('#btnClear').hidden = true;
+    transport.classList.remove('show');
+  });
+
+  paste.addEventListener('input', () => {
+    $('#btnParse').disabled = !paste.value.trim();
+  });
+  paste.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      if (paste.value.trim()) parseAndShow(paste.value);
+    }
+  });
+  $('#btnParse').addEventListener('click', () => {
+    if (paste.value.trim()) {
+      parseAndShow(paste.value);
+      setTimeout(() => player.play(), 60);
+    }
+  });
+
+  $('#btnRead').addEventListener('click', () => {
+    if (player) player.play();
+  });
+
+  // ── Drag & drop ─────────────────────────────────────────
+  ['dragenter','dragover'].forEach(ev => document.addEventListener(ev, (e) => {
+    if (e.dataTransfer?.types?.includes('Files')) {
+      e.preventDefault();
+      document.body.style.outline = '2px dashed var(--accent)';
+      document.body.style.outlineOffset = '-12px';
+    }
+  }));
+  ['dragleave','drop'].forEach(ev => document.addEventListener(ev, (e) => {
+    document.body.style.outline = '';
+  }));
+  document.addEventListener('drop', async (e) => {
+    if (!e.dataTransfer?.files?.length) return;
+    e.preventDefault();
+    const f = e.dataTransfer.files[0];
+    if (!f.type.startsWith('text') && !f.name.endsWith('.txt')) {
+      toast(`只支持纯文本文件`); return;
+    }
+    const text = await f.text();
+    parseAndShow(text, f.name.replace(/\.[^.]+$/, ''));
+    setTimeout(() => player?.play(), 60);
+  });
+
+  // ── Gloss popover ───────────────────────────────────────
+  let hoverTimer = null;
+  segsEl.addEventListener('mouseover', (e) => {
+    const w = e.target.closest('.word[data-level]');
+    if (!w || w.classList.contains('below-threshold')) return;
+    clearTimeout(hoverTimer);
+    hoverTimer = setTimeout(() => showGloss(w), 80);
+  });
+  segsEl.addEventListener('mouseout', (e) => {
+    if (!e.target.closest('.word')) return;
+    clearTimeout(hoverTimer);
+    gloss.classList.remove('show');
+  });
+  function showGloss(w) {
+    const r = w.getBoundingClientRect();
+    const lvl = w.dataset.level;
+    $('#glossWord').textContent = w.dataset.base || w.textContent;
+    $('#glossPos').textContent = w.dataset.pos || '';
+    $('#glossLevel').textContent = TIER_LABEL[lvl];
+    $('#glossText').textContent = w.dataset.gloss || '';
+    const badge = $('#glossBadge');
+    badge.style.color = TIER_COLOR[lvl];
+    badge.querySelector('.dot').style.background = TIER_COLOR[lvl];
+    gloss.style.left = (r.left + r.width / 2) + 'px';
+    gloss.style.top = r.top + 'px';
+    gloss.classList.add('show');
+  }
+
+  // ── Selection bar ───────────────────────────────────────
+  document.addEventListener('mouseup', () => {
+    setTimeout(checkSelection, 0);
+  });
+  document.addEventListener('selectionchange', () => {
+    const s = window.getSelection();
+    if (!s.toString().trim()) selBar.classList.remove('show');
+  });
+  function checkSelection() {
+    const s = window.getSelection();
+    const text = s.toString().trim();
+    if (!text || !article.contains(s.anchorNode)) {
+      selBar.classList.remove('show'); return;
+    }
+    const range = s.getRangeAt(0);
+    const r = range.getBoundingClientRect();
+    if (!r.width) { selBar.classList.remove('show'); return; }
+    selBar.style.left = (r.left + r.width / 2) + 'px';
+    selBar.style.top = (r.bottom) + 'px';
+    $('#selCount').textContent = `${Reader.wordCount(text)} 词`;
+    selBar.classList.add('show');
+    selBar.dataset.text = text;
+  }
+  $('#selBtn').addEventListener('click', () => {
+    const text = selBar.dataset.text;
+    if (text) {
+      player?.speakText(text);
+      toast('重读所选 · ' + Reader.wordCount(text) + ' 词');
+    }
+  });
+
+  // ── Transport ────────────────────────────────────────────
+  $('#trPlay').addEventListener('click', () => player?.toggle());
+  $('#trPrev').addEventListener('click', () => player?.prev());
+  $('#trNext').addEventListener('click', () => player?.next());
+
+  // ── Keyboard shortcuts ──────────────────────────────────
+  document.addEventListener('keydown', (e) => {
+    if (e.target.matches('textarea, input, [contenteditable]')) return;
+    if (e.key === ' ') { e.preventDefault(); player?.toggle(); }
+    else if (e.key.toLowerCase() === 'l') player?.replay();
+    else if (e.key.toLowerCase() === 'n') player?.next();
+    else if (e.key.toLowerCase() === 'r') {
+      const text = selBar.dataset.text;
+      if (text) player?.speakText(text);
+    }
+  });
+
+  // ── Settings popover ────────────────────────────────────
+  function populateVoices() {
+    const sel = $('#cfgVoice');
+    const voices = speechSynthesis.getVoices().filter(v => /en[-_]/i.test(v.lang));
+    sel.innerHTML = '';
+    if (!voices.length) {
+      sel.innerHTML = '<option>（系统未提供英文音色）</option>';
+      return;
+    }
+    voices.forEach(v => {
+      const o = document.createElement('option');
+      o.value = v.voiceURI;
+      o.textContent = `${v.name} · ${v.lang}${v.default ? ' · default' : ''}`;
+      sel.appendChild(o);
+    });
+    if (config.voiceURI && voices.some(v => v.voiceURI === config.voiceURI)) {
+      sel.value = config.voiceURI;
+    }
+  }
+  if (typeof speechSynthesis !== 'undefined') {
+    speechSynthesis.onvoiceschanged = populateVoices;
+    populateVoices();
+  }
+  $('#cfgVoice').addEventListener('change', e => { config.voiceURI = e.target.value; saveConfig(); });
+  $('#cfgRate').addEventListener('input', e => {
+    config.rate = parseFloat(e.target.value);
+    $('#cfgRateLabel').textContent = config.rate.toFixed(2) + '×';
+    saveConfig();
+  });
+  $('#cfgGap').addEventListener('input', e => {
+    config.gap = parseInt(e.target.value, 10);
+    $('#cfgGapLabel').textContent = config.gap + 'ms';
+    saveConfig();
+  });
+  // Threshold toggle.
+  $('#cfgThreshold').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    $$('#cfgThreshold button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    config.threshold = b.dataset.th;
+    saveConfig();
+    if (segments.length) {
+      Reader.applyThreshold(segsEl, config.threshold);
+      $('#metaThreshold').textContent = `threshold ≥ ${TIER_LABEL[config.threshold]}`;
+    }
+  });
+  // Reflect saved config.
+  $('#cfgRate').value = config.rate;
+  $('#cfgRateLabel').textContent = config.rate.toFixed(2) + '×';
+  $('#cfgGap').value = config.gap;
+  $('#cfgGapLabel').textContent = config.gap + 'ms';
+  $$('#cfgThreshold button').forEach(x => x.classList.toggle('on', x.dataset.th === config.threshold));
+
+  $('#btnSettings').addEventListener('click', (e) => {
+    e.stopPropagation();
+    settings.classList.toggle('show');
+  });
+  document.addEventListener('click', (e) => {
+    if (!settings.contains(e.target) && !$('#btnSettings').contains(e.target)) {
+      settings.classList.remove('show');
+    }
+  });
+
+  // ── Toast helper ─────────────────────────────────────────
+  let toastTm;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTm);
+    toastTm = setTimeout(() => toastEl.classList.remove('show'), 1600);
+  }
+
+  // ── Boot ─────────────────────────────────────────────────
+  paste.focus();
+})();
+</script>
+
+</body>
+</html>

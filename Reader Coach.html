@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Reader Coach · Four directions</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@400;500;600&family=Source+Serif+Pro:ital,wght@0,400;0,500;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #f0eee9; font-family: 'Inter', system-ui, sans-serif; }
+  *, *::before, *::after { box-sizing: border-box; }
+  #root { width: 100%; height: 100%; }
+  /* Reset for hosted artboards so global styles can't bleed in. */
+  .v-host { position:absolute; inset:0; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<!-- Shared content + hooks -->
+<script src="shared/article.js"></script>
+<script type="text/babel" src="shared/hooks.jsx"></script>
+
+<!-- Canvas wrapper -->
+<script type="text/babel" src="design-canvas.jsx"></script>
+
+<!-- Four directions -->
+<script type="text/babel" src="versions/v1-library-night.jsx"></script>
+<script type="text/babel" src="versions/v2-reading-room.jsx"></script>
+<script type="text/babel" src="versions/v3-workbench.jsx"></script>
+<script type="text/babel" src="versions/v4-editorial.jsx"></script>
+
+<script type="text/babel">
+  const W = 1280, H = 860;
+
+  function Page() {
+    return (
+      <DesignCanvas
+        title="Reader Coach · 跟读侠"
+        subtitle="Four directions for the reading screen · drag to reorder, click ⛶ to focus"
+      >
+        <DCSection
+          id="reader"
+          title="Main reading screen"
+          subtitle="Pasted article → segmented, color-coded, reading aloud. All four show the same state — segment 3 is active, gloss popover is pinned, tail buttons surfaced."
+        >
+          <DCArtboard id="v1" label="V1 · Library Night" width={W} height={H}>
+            <div className="v-host"><V1 /></div>
+          </DCArtboard>
+          <DCArtboard id="v2" label="V2 · Reading Room" width={W} height={H}>
+            <div className="v-host"><V2 /></div>
+          </DCArtboard>
+          <DCArtboard id="v3" label="V3 · Workbench" width={W} height={H}>
+            <div className="v-host"><V3 /></div>
+          </DCArtboard>
+          <DCArtboard id="v4" label="V4 · Editorial" width={W} height={H}>
+            <div className="v-host"><V4 /></div>
+          </DCArtboard>
+        </DCSection>
+
+        <DCPostIt top={20} left={20} width={240}>
+          四个版本 · 同一篇文章。V1 严格沿用文档线框；V2-V4 在保留核心交互（导入 → 染色 → 段尾按钮 → 悬停弹窗）的前提下探索不同视觉语言。
+        </DCPostIt>
+      </DesignCanvas>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')).render(<Page />);
+</script>
+</body>
+</html>
