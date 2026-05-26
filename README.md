@@ -1,4 +1,4 @@
-# Reader Coach · 跟读侠
+# Follow Me · Follow Me
 
 A lightweight English-reading-aloud trainer. Paste any English article and
 the page will:
@@ -19,11 +19,11 @@ browser using the built-in Web Speech API.
 |---|---|
 | `Landing.html` | Marketing landing page — hero, how it works, difficulty tiers, features, roadmap |
 | `App.html` | The actual web app — paste, parse, color, read aloud |
-| `Reader Coach.html` | Design exploration — four visual directions side-by-side on a canvas |
+| `Follow Me.html` | Design exploration — four visual directions side-by-side on a canvas |
 | `landing.css` / `app.css` | Page-specific styles |
 | `dictionary.js` | Embedded 150-word, five-tier difficulty dictionary + suffix lemmatizer |
 | `reader.js` | Segmenter, tokenizer, leveler, renderer, TTS-backed player |
-| `design-canvas.jsx` | Pan/zoom canvas component used by `Reader Coach.html` |
+| `design-canvas.jsx` | Pan/zoom canvas component used by `Follow Me.html` |
 | `versions/` | The four design-direction prototypes (V1–V4) |
 | `shared/` | Sample article + shared React hooks used by the design canvas |
 
@@ -42,13 +42,13 @@ For the actual reading experience use **`App.html`**. The other two are
 auxiliary:
 
 - **`Landing.html`** introduces the product to a first-time visitor.
-- **`Reader Coach.html`** is the original design exploration deck with four
+- **`Follow Me.html`** is the original design exploration deck with four
   visual directions on one canvas (drag to reorder, ⛶ to focus any one).
 
 ## Roadmap
 
 This is **Phase 0** of the design doc — single-file prototype.
-Subsequent phases (per `Reader Coach.html`'s roadmap section):
+Subsequent phases (per `Follow Me.html`'s roadmap section):
 
 - **Phase 1 · MVP** — React rewrite, Node backend proxy for ElevenLabs TTS,
   remote dictionary with IndexedDB caching, keyboard shortcuts, mobile

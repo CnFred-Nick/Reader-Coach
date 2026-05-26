@@ -3,128 +3,228 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>跟读侠 · 网页版</title>
+<title>Follow Me · Reading Room</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Source+Serif+Pro:ital,wght@0,400;0,500;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+Pro:ital,wght@0,400;0,500;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css" />
 </head>
 <body>
 
-<!-- ── Top bar ───────────────────────────────────────────── -->
-<header class="bar" id="bar">
-  <a class="brand" href="Landing.html">
-    <span class="brand-dot"></span>
-    Reader Coach
-    <span class="brand-cn">· 跟读侠</span>
-  </a>
-  <div class="bar-spacer"></div>
+<!-- Mobile drawer toggle (only visible on small screens) -->
+<button class="mobile-menu" id="mobileMenu" aria-label="菜单">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+</button>
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
 
-  <!-- Stats — only shown after parsing. -->
-  <div class="bar-stat" id="statWords" hidden><b id="statTotal">0</b>&nbsp;词</div>
-  <div class="bar-stat" id="statSegs"  hidden><b id="statSegN">0</b>&nbsp;段</div>
-  <div class="bar-stat" id="statFlag"  hidden><b id="statFlagN">0</b>&nbsp;难词</div>
+<div class="v2-root">
 
-  <button class="bar-btn" id="btnSample">载入示例</button>
-  <button class="bar-btn" id="btnClear" hidden>清空</button>
+  <!-- ── Left Rail ──────────────────────────────────── -->
+  <aside class="rail rail-left">
 
-  <div class="bar-wrap">
-    <button class="bar-btn" id="btnSettings" aria-haspopup="true">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      设置
-    </button>
-    <!-- Settings popover -->
-    <div class="popover" id="settings">
-      <h5>朗读</h5>
-      <div class="row">
-        <label for="cfgVoice">音色</label>
-        <select id="cfgVoice"></select>
+    <a class="folio" href="Landing.html">
+      <span class="folio-dot"></span>
+      <div>
+        <div class="folio-name">Follow Me</div>
+        <div class="folio-sub">Reading Room</div>
       </div>
-      <div class="row">
-        <label>语速 <span id="cfgRateLabel" style="color:var(--ink-3);font-family:'JetBrains Mono',monospace;font-size:12px;">1.0×</span></label>
-        <input id="cfgRate" type="range" min="0.6" max="1.5" step="0.05" value="1.0" style="flex:0 0 130px;">
-      </div>
-      <div class="row">
-        <label>段间停顿 <span id="cfgGapLabel" style="color:var(--ink-3);font-family:'JetBrains Mono',monospace;font-size:12px;">400ms</span></label>
-        <input id="cfgGap" type="range" min="0" max="2000" step="100" value="400" style="flex:0 0 130px;">
-      </div>
+    </a>
 
-      <h5 style="margin-top:14px;">显示</h5>
-      <div class="row">
-        <label>起始难度</label>
-        <div class="seg-toggle" id="cfgThreshold">
-          <button data-th="cet4" class="on">CET-4</button>
-          <button data-th="cet6">CET-6</button>
-          <button data-th="kaoyan">考研</button>
-          <button data-th="ielts">雅思</button>
-          <button data-th="gre">GRE</button>
+    <!-- Segment counter (visible after parse) -->
+    <div class="rail-block" id="statWords" hidden>
+      <div class="rail-label">Reading</div>
+      <div class="reading-big" id="railSegPos">
+        <span id="railCur">01</span><span class="total"> / <span id="railTotal">01</span></span>
+      </div>
+      <div class="reading-sub">segment</div>
+    </div>
+
+    <!-- Pace chips -->
+    <div class="rail-block">
+      <div class="rail-label">Pace</div>
+      <div class="pace-chips" id="paceChips">
+        <button data-rate="0.8">0.8×</button>
+        <button data-rate="1.0" class="on">1.0×</button>
+        <button data-rate="1.2">1.2×</button>
+        <button data-rate="1.5">1.5×</button>
+      </div>
+      <!-- Hidden backing inputs kept for JS compatibility -->
+      <input id="cfgRate" type="range" min="0.6" max="1.5" step="0.05" value="1.0" hidden>
+      <span id="cfgRateLabel" hidden>1.0×</span>
+    </div>
+
+    <!-- Gap -->
+    <div class="rail-block">
+      <div class="rail-label">段间停顿 <span class="rail-val" id="cfgGapLabel">150ms</span></div>
+      <input id="cfgGap" type="range" min="0" max="800" step="50" value="150" class="rail-slider">
+    </div>
+
+    <!-- Voice -->
+    <div class="rail-block">
+      <div class="rail-label">Voice</div>
+      <select id="cfgVoice" class="rail-select"></select>
+    </div>
+
+    <!-- Actions -->
+    <div class="rail-block">
+      <button class="rail-btn" id="btnSample">载入示例</button>
+      <button class="rail-btn" id="btnVocab">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:6px;"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        生词本 <span class="rail-count" id="vocabCount">0</span>
+      </button>
+      <button class="rail-btn clear" id="btnClear" hidden>清空文章</button>
+    </div>
+
+    <!-- Stats (hidden elements kept for JS compat) -->
+    <div class="rail-block" id="statSegs" hidden>
+      <div class="rail-label">Stats</div>
+      <div class="rail-stat-row">
+        <span id="statTotal">0</span> 词 ·
+        <span id="statSegN">0</span> 段 ·
+        <span id="statFlagN">0</span> 难词
+      </div>
+    </div>
+    <div id="statFlag" hidden></div>
+
+    <!-- Quote -->
+    <div class="rail-quote">
+      <p>"A library is an idea of order, an act of faith against the night."</p>
+      <cite>— Alberto Manguel</cite>
+    </div>
+
+  </aside>
+
+  <!-- ── Center Column ──────────────────────────────── -->
+  <section class="column">
+
+    <!-- Empty state -->
+    <div class="empty" id="empty">
+      <div class="empty-kicker">Follow Me · Reading Room</div>
+      <h1 class="empty-title">把任何英文文章<br>变成一节<em>跟读课</em>。</h1>
+      <p class="empty-sub">粘贴一段英文（也可拖拽 .txt 进来），或贴一个外刊链接让我们替你抓取正文。</p>
+      <div class="paste-wrap">
+        <div class="url-row">
+          <input id="urlInput" class="url-input" type="url" placeholder="https://www.example.com/article  （粘贴外刊文章链接，自动抓取正文）" />
+          <button class="col-btn" id="btnFetchUrl">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 12h13M12 5l7 7-7 7"/></svg>
+            抓取
+          </button>
+        </div>
+        <textarea id="paste" class="paste"
+          placeholder="或在这里直接粘贴英文文本…"></textarea>
+        <div class="paste-foot">
+          <span class="hint">无注册 · 无需登录 · 文本不离开你的浏览器</span>
+          <button class="col-btn" id="btnLoadSample2">载入示例</button>
+          <button class="col-btn primary" id="btnParse" disabled>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            解析并朗读
+          </button>
         </div>
       </div>
-      <div class="row" style="font-size:11.5px;color:var(--ink-3);">
-        所有设置自动保存在本机浏览器
+      <div class="empty-tips">
+        <span><kbd>⌘</kbd>+<kbd>Enter</kbd> 解析 · <kbd>Space</kbd> 播放/暂停</span>
       </div>
     </div>
-  </div>
 
-  <button class="bar-btn primary" id="btnRead" disabled>
-    <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-    开始朗读
-  </button>
-</header>
+    <!-- Article view -->
+    <section id="article" hidden>
+      <header class="article-head">
+        <div>
+          <div class="article-kicker" id="articleKicker">Imported · just now</div>
+          <h1 class="article-title" contenteditable="true" id="articleTitle" spellcheck="false">Untitled passage</h1>
+          <div class="article-meta">
+            <span id="metaWords">0 words</span>
+            <span class="dot"></span>
+            <span id="metaSegs">0 segments</span>
+            <span class="dot"></span>
+            <span id="metaThreshold">threshold ≥ CET-4</span>
+            <span class="dot"></span>
+            <span id="metaCounts" style="display:inline-flex;align-items:center;gap:8px;"></span>
+          </div>
+        </div>
+        <div class="head-actions">
+          <button class="col-btn primary" id="btnRead" disabled>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            开始朗读
+          </button>
+        </div>
+      </header>
 
-<!-- ── Empty state ───────────────────────────────────────── -->
-<main id="main">
-  <section class="empty" id="empty">
-    <h1>把任何英文文章<br>变成一节<em>跟读课</em>。</h1>
-    <p>粘贴一段英文（也可拖拽 .txt 进来）。我们会替你断句、染色，并按一段一口气的节奏朗读。</p>
-    <div class="paste-wrap">
-      <textarea id="paste" class="paste"
-        placeholder="在这里粘贴一段英文文章，比如一段外刊报道、一篇散文，或者今天的考研真题阅读…"></textarea>
-      <div class="paste-foot">
-        <span class="hint">无注册 · 无需登录 · 文本不离开你的浏览器</span>
-        <button class="bar-btn" id="btnLoadSample2">载入示例</button>
-        <button class="bar-btn primary" id="btnParse" disabled>
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-          解析并朗读
-        </button>
-      </div>
-    </div>
-    <div class="empty-tips">
-      <span><kbd>⌘</kbd> + <kbd>V</kbd> 直接粘贴 · <kbd>Enter</kbd> 解析 · <kbd>Space</kbd> 播放/暂停</span>
-    </div>
+      <div id="segments"></div>
+    </section>
+
   </section>
 
-  <!-- ── Article view ── -->
-  <section id="article" hidden>
-    <div class="article-head">
-      <div class="article-eyebrow" id="articleKicker">Imported · just now</div>
-      <h1 class="article-title" contenteditable="true" id="articleTitle" spellcheck="false">Untitled passage</h1>
-      <div class="article-meta">
-        <span id="metaWords">0 words</span>
-        <span class="dot"></span>
-        <span id="metaSegs">0 segments</span>
-        <span class="dot"></span>
-        <span id="metaThreshold">threshold ≥ CET-4</span>
-        <span class="dot"></span>
-        <span id="metaCounts" style="display:inline-flex;align-items:center;gap:8px;"></span>
+  <!-- ── Right Rail ──────────────────────────────────── -->
+  <aside class="rail rail-right">
+
+    <div class="rail-block">
+      <div class="rail-label">Difficulty</div>
+      <div class="diff-list">
+        <div class="diff-item">
+          <span class="diff-circle" style="color:var(--cet4);border-color:var(--cet4);">4</span>
+          <span class="diff-name">CET-4</span>
+          <span class="diff-count" id="cnt-cet4">—</span>
+        </div>
+        <div class="diff-item">
+          <span class="diff-circle" style="color:var(--cet6);border-color:var(--cet6);">6</span>
+          <span class="diff-name">CET-6</span>
+          <span class="diff-count" id="cnt-cet6">—</span>
+        </div>
+        <div class="diff-item">
+          <span class="diff-circle" style="color:var(--kaoyan);border-color:var(--kaoyan);">研</span>
+          <span class="diff-name">考研</span>
+          <span class="diff-count" id="cnt-kaoyan">—</span>
+        </div>
+        <div class="diff-item">
+          <span class="diff-circle" style="color:var(--ielts);border-color:var(--ielts);">雅</span>
+          <span class="diff-name">雅思</span>
+          <span class="diff-count" id="cnt-ielts">—</span>
+        </div>
+        <div class="diff-item">
+          <span class="diff-circle" style="color:var(--gre);border-color:var(--gre);">G</span>
+          <span class="diff-name">GRE</span>
+          <span class="diff-count" id="cnt-gre">—</span>
+        </div>
       </div>
     </div>
-    <div id="segments"></div>
-  </section>
-</main>
 
-<!-- Gloss popover -->
+    <div class="rail-block">
+      <div class="rail-label">Threshold</div>
+      <div class="thresh-list" id="cfgThreshold">
+        <button data-th="cet4" class="on">≥ CET-4</button>
+        <button data-th="cet6">≥ CET-6</button>
+        <button data-th="kaoyan">≥ 考研</button>
+        <button data-th="ielts">≥ 雅思</button>
+        <button data-th="gre">≥ GRE</button>
+      </div>
+      <div class="thresh-note">以下难度的词不标色</div>
+    </div>
+
+  </aside>
+
+</div><!-- /.v2-root -->
+
+<!-- ── Gloss popover ─────────────────────────────── -->
 <div class="gloss" id="gloss">
   <div class="gloss-head">
     <span class="gloss-word" id="glossWord">word</span>
     <span class="gloss-pos"  id="glossPos">adj.</span>
     <span class="gloss-spacer"></span>
-    <span class="gloss-badge" id="glossBadge"><span class="dot"></span><span id="glossLevel"></span></span>
+    <span class="gloss-badge" id="glossBadge">
+      <span class="dot"></span><span id="glossLevel"></span>
+    </span>
   </div>
   <div class="gloss-text" id="glossText">释义</div>
+  <div class="gloss-foot">
+    <button class="gloss-save" id="glossSave" title="加入生词本">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+      <span id="glossSaveLabel">加入生词本</span>
+    </button>
+  </div>
 </div>
 
-<!-- Selection bar -->
+<!-- ── Selection bar ─────────────────────────────── -->
 <div class="sel-bar" id="selBar">
   <button id="selBtn">
     <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
@@ -133,12 +233,12 @@
   </button>
 </div>
 
-<!-- Transport -->
+<!-- ── Transport ──────────────────────────────────── -->
 <div class="transport" id="transport">
   <button id="trPrev" title="上一段">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
   </button>
-  <button class="play" id="trPlay" title="播放 / 暂停 · Space">
+  <button class="play" id="trPlay" title="播放/暂停 · Space">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
   </button>
   <button id="trNext" title="下一段">
@@ -151,40 +251,62 @@
   </div>
 </div>
 
-<!-- Toast -->
+<!-- ── Vocab modal ────────────────────────────────── -->
+<div class="modal-mask" id="vocabModal" hidden>
+  <div class="modal">
+    <header class="modal-head">
+      <div>
+        <div class="modal-kicker">My Notebook</div>
+        <h2 class="modal-title">生词本 <span class="modal-count" id="vocabModalCount">0</span></h2>
+      </div>
+      <div class="modal-actions">
+        <button class="col-btn" id="btnVocabExport">导出 JSON</button>
+        <label class="col-btn" for="vocabImportInput" style="cursor:pointer;">导入 JSON</label>
+        <input type="file" id="vocabImportInput" accept=".json,application/json" hidden />
+        <button class="col-btn" id="btnVocabClear">清空</button>
+        <button class="modal-close" id="btnVocabClose" title="关闭 · Esc">✕</button>
+      </div>
+    </header>
+    <div class="modal-body">
+      <div class="vocab-empty" id="vocabEmpty" hidden>
+        <p>生词本还是空的。<br>阅读时把鼠标悬停在带颜色的词上，点 <em>「加入生词本」</em> 即可收藏。</p>
+      </div>
+      <div class="vocab-list" id="vocabList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Toast ──────────────────────────────────────── -->
 <div class="toast" id="toast"></div>
 
-<!-- Scripts -->
-<script src="dictionary.js"></script>
+<script src="js/dict-loader.js"></script>
+<script src="js/vocab.js"></script>
+<script src="js/tts-client.js"></script>
 <script src="reader.js"></script>
 
 <script>
 (() => {
-  // ── DOM refs ────────────────────────────────────────────
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => Array.from(document.querySelectorAll(s));
-  const bar     = $('#bar');
-  const main    = $('#main');
-  const empty   = $('#empty');
-  const paste   = $('#paste');
-  const article = $('#article');
-  const titleEl = $('#articleTitle');
-  const kickerEl= $('#articleKicker');
-  const segsEl  = $('#segments');
-  const gloss   = $('#gloss');
-  const selBar  = $('#selBar');
-  const transport = $('#transport');
-  const settings = $('#settings');
-  const toastEl = $('#toast');
 
-  // ── Config ──────────────────────────────────────────────
+  const empty     = $('#empty');
+  const paste     = $('#paste');
+  const article   = $('#article');
+  const titleEl   = $('#articleTitle');
+  const kickerEl  = $('#articleKicker');
+  const segsEl    = $('#segments');
+  const gloss     = $('#gloss');
+  const selBar    = $('#selBar');
+  const transport = $('#transport');
+  const toastEl   = $('#toast');
+
+  // ── Config ─────────────────────────────────────────
   const config = Object.assign(
-    { rate: 1.0, gap: 400, voiceURI: '', threshold: 'cet4' },
+    { rate: 1.0, gap: 100, voiceURI: '', threshold: 'cet4' },
     JSON.parse(localStorage.getItem('rc-config') || '{}')
   );
   const saveConfig = () => localStorage.setItem('rc-config', JSON.stringify(config));
 
-  // ── State ───────────────────────────────────────────────
   let segments = [];
   let player = null;
 
@@ -195,20 +317,44 @@ Borges, who was both a librarian and blind, imagined paradise as a kind of libra
 
 The custodian switches off the reading lamps one by one, and the building exhales. In that exhale you can hear, if you listen, the accumulated whispers of every reader who ever sat there. It is, perhaps, the closest thing we have to a congregation of ghosts that is also kind.`;
 
-  // ── Sticky bar shadow ───────────────────────────────────
-  const onScroll = () => bar.classList.toggle('scrolled', window.scrollY > 8);
-  window.addEventListener('scroll', onScroll, { passive: true });
-
-  // ── Parse pipeline ──────────────────────────────────────
-  function parseAndShow(text, title) {
+  // ── Parse pipeline ─────────────────────────────────
+  async function parseAndShow(text, title) {
     if (!text.trim()) return;
+    // 确保五档词典全部加载完毕再染色
+    await DictLoader.load();
     segments = Reader.renderArticle(text);
+
+    // Add drop-cap class to first segment
+    if (segments.length > 0) {
+      segments[0].el.classList.add('first-seg');
+      // Wrap first character in dropcap span
+      const p = segments[0].el.querySelector('p');
+      if (p && p.firstChild) {
+        const fc = p.firstChild;
+        if (fc.nodeType === Node.TEXT_NODE && fc.textContent.trim()) {
+          const ch = fc.textContent[0];
+          const rest = fc.textContent.slice(1);
+          const dcSpan = document.createElement('span');
+          dcSpan.className = 'dropcap';
+          dcSpan.textContent = ch;
+          p.insertBefore(dcSpan, fc);
+          fc.textContent = rest;
+        } else if (fc.nodeType === Node.ELEMENT_NODE && fc.textContent.trim()) {
+          const word = fc.textContent;
+          const dcSpan = document.createElement('span');
+          dcSpan.className = 'dropcap';
+          dcSpan.textContent = word[0];
+          fc.textContent = word.slice(1);
+          p.insertBefore(dcSpan, fc);
+        }
+      }
+    }
+
     segsEl.innerHTML = '';
     segments.forEach(s => segsEl.appendChild(s.el));
     const stats = Reader.articleStats(segments);
 
-    // Title — try to extract first line if it looks short and titleish,
-    // else fall back to a sensible default.
+    // Title
     let inferred = title;
     if (!inferred) {
       const firstLine = text.trim().split(/\n+/)[0];
@@ -221,71 +367,95 @@ The custodian switches off the reading lamps one by one, and the building exhale
     titleEl.textContent = inferred;
     kickerEl.textContent = `Imported · just now · ${segments.length} 段 · ${stats.total} 词`;
 
-    // Meta line
+    // Meta
     $('#metaWords').textContent = `${stats.total} words`;
     $('#metaSegs').textContent  = `${segments.length} segments`;
     $('#metaThreshold').textContent = `threshold ≥ ${TIER_LABEL[config.threshold]}`;
     $('#metaCounts').innerHTML = TIER_ORDER.map(t => stats.counts[t]
-      ? `<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:6px;height:6px;border-radius:99px;background:${TIER_COLOR[t]};"></span>${stats.counts[t]}</span>`
-      : '').filter(Boolean).join('  ');
+      ? `<span style="display:inline-flex;align-items:center;gap:4px;">` +
+        `<span style="width:6px;height:6px;border-radius:99px;background:${TIER_COLOR[t]};"></span>` +
+        `${stats.counts[t]}</span>`
+      : '').filter(Boolean).join('');
 
-    // Stats in top bar
-    $('#statWords').hidden = $('#statSegs').hidden = $('#statFlag').hidden = false;
+    // Right-rail difficulty counts
+    TIER_ORDER.forEach(t => {
+      const el = $(`#cnt-${t}`);
+      if (el) el.textContent = stats.counts[t] || '0';
+    });
+
+    // Left-rail stats
     $('#statTotal').textContent = stats.total;
     $('#statSegN').textContent  = segments.length;
     $('#statFlagN').textContent = stats.flagged;
+    $('#statWords').hidden = false;
+    $('#statSegs').hidden  = false;
+    $('#railTotal').textContent = String(segments.length).padStart(2, '0');
+    $('#railCur').textContent   = '01';
 
-    // Threshold + show
+    // Show article
     Reader.applyThreshold(segsEl, config.threshold);
-    empty.hidden = true;
+    markSavedWords();              // 给已收藏的词加标记
+    empty.hidden   = true;
     article.hidden = false;
     $('#btnRead').disabled = false;
-    $('#btnClear').hidden = false;
+    $('#btnClear').hidden  = false;
 
     // Build player
     if (player) player.stop();
     player = Reader.createPlayer({
       segments, root: segsEl, config,
       onProgress: (idx, t) => {
-        const total = segments.reduce((a,s) => a + s.wordCount / (2.6 * config.rate), 0);
-        const done = segments.slice(0, idx).reduce((a,s) => a + s.wordCount / (2.6 * config.rate), 0)
-          + segments[idx].wordCount / (2.6 * config.rate) * t;
+        const total = segments.reduce((a, s) => a + s.wordCount / (2.6 * config.rate), 0);
+        const done  = segments.slice(0, idx).reduce((a, s) => a + s.wordCount / (2.6 * config.rate), 0)
+                    + segments[idx].wordCount / (2.6 * config.rate) * t;
         $('#trTrack').style.width = (done / total * 100) + '%';
         $('#trPos').textContent = `${String(idx+1).padStart(2,'0')}/${String(segments.length).padStart(2,'0')}`;
-        const mm = (x) => `${Math.floor(x/60)}:${String(Math.floor(x%60)).padStart(2,'0')}`;
+        const mm = x => `${Math.floor(x/60)}:${String(Math.floor(x%60)).padStart(2,'0')}`;
         $('#trTime').textContent = `${mm(done)} / ${mm(total)}`;
+        syncPlayBtn();
       },
       onSegmentChange: (idx) => {
         $('#trPos').textContent = `${String(idx+1).padStart(2,'0')}/${String(segments.length).padStart(2,'0')}`;
+        $('#railCur').textContent = String(idx + 1).padStart(2, '0');
+        syncPlayBtn();
+        // 平滑滚动当前段落到视口中央
+        const segEl = segsEl.querySelector(`.seg[data-idx="${idx}"]`);
+        if (segEl) {
+          // 用 closest scroll container（.column 或 window）
+          segEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
       },
     });
 
     transport.classList.add('show');
 
-    // Click any segment to jump to it.
+    // Click segment to jump
     segsEl.querySelectorAll('.seg').forEach((el, i) => {
       el.addEventListener('click', (e) => {
-        // Don't jump if the click hit a tail button — those have their own handlers.
         if (e.target.closest('.btn-tail') || e.target.closest('.word')) return;
         player.jumpTo(i);
       });
     });
-    // Tail buttons.
+    // Tail buttons
     segsEl.addEventListener('click', (e) => {
       const b = e.target.closest('.btn-tail');
       if (!b) return;
       const act = b.dataset.act;
-      if (act === 'replay') player.replay();
-      else if (act === 'next') player.next();
+      const segIdx = parseInt(b.closest('.seg')?.dataset.idx ?? '-1', 10);
+      if (act === 'replay') {
+        if (segIdx >= 0) player.jumpTo(segIdx);
+        else player.replay();
+      } else if (act === 'next') {
+        player.next();
+      }
     });
   }
 
-  // ── Sample / paste / clear ──────────────────────────────
+  // ── Sample / clear ─────────────────────────────────
   function loadSample() {
     paste.value = SAMPLE_TEXT;
     $('#btnParse').disabled = false;
     parseAndShow(SAMPLE_TEXT, SAMPLE_TITLE);
-    // Start TTS after a beat so voices are loaded.
     setTimeout(() => player.play(), 60);
   }
   $('#btnSample').addEventListener('click', loadSample);
@@ -295,11 +465,16 @@ The custodian switches off the reading lamps one by one, and the building exhale
     if (player) player.stop();
     paste.value = '';
     article.hidden = true;
-    empty.hidden = false;
-    $('#statWords').hidden = $('#statSegs').hidden = $('#statFlag').hidden = true;
+    empty.hidden   = false;
+    $('#statWords').hidden = true;
+    $('#statSegs').hidden  = true;
     $('#btnRead').disabled = true;
-    $('#btnClear').hidden = true;
+    $('#btnClear').hidden  = true;
     transport.classList.remove('show');
+    TIER_ORDER.forEach(t => {
+      const el = $(`#cnt-${t}`);
+      if (el) el.textContent = '—';
+    });
   });
 
   paste.addEventListener('input', () => {
@@ -317,12 +492,42 @@ The custodian switches off the reading lamps one by one, and the building exhale
       setTimeout(() => player.play(), 60);
     }
   });
+  $('#btnRead').addEventListener('click', () => { if (player) player.play(); });
 
-  $('#btnRead').addEventListener('click', () => {
-    if (player) player.play();
+  // ── URL fetch ─────────────────────────────────────────
+  async function fetchFromUrl() {
+    const url = $('#urlInput').value.trim();
+    if (!url) { toast('请输入文章链接'); return; }
+    if (!/^https?:\/\//i.test(url)) { toast('链接必须以 http:// 或 https:// 开头'); return; }
+    const btn = $('#btnFetchUrl');
+    btn.classList.add('is-loading');
+    btn.innerHTML = '抓取中…';
+    try {
+      const r = await fetch('/api/extract', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url }),
+      });
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error || '抓取失败');
+      paste.value = data.content;
+      $('#btnParse').disabled = false;
+      toast(`抓取成功 · ${data.content.length} 字符`);
+      parseAndShow(data.content, data.title || undefined);
+      setTimeout(() => player?.play(), 60);
+    } catch (err) {
+      toast('抓取失败：' + err.message);
+    } finally {
+      btn.classList.remove('is-loading');
+      btn.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 12h13M12 5l7 7-7 7"/></svg> 抓取';
+    }
+  }
+  $('#btnFetchUrl').addEventListener('click', fetchFromUrl);
+  $('#urlInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); fetchFromUrl(); }
   });
 
-  // ── Drag & drop ─────────────────────────────────────────
+  // ── Drag & drop ─────────────────────────────────────
   ['dragenter','dragover'].forEach(ev => document.addEventListener(ev, (e) => {
     if (e.dataTransfer?.types?.includes('Files')) {
       e.preventDefault();
@@ -330,23 +535,26 @@ The custodian switches off the reading lamps one by one, and the building exhale
       document.body.style.outlineOffset = '-12px';
     }
   }));
-  ['dragleave','drop'].forEach(ev => document.addEventListener(ev, (e) => {
+  ['dragleave','drop'].forEach(() => document.addEventListener('dragleave', () => {
     document.body.style.outline = '';
   }));
   document.addEventListener('drop', async (e) => {
     if (!e.dataTransfer?.files?.length) return;
     e.preventDefault();
+    document.body.style.outline = '';
     const f = e.dataTransfer.files[0];
     if (!f.type.startsWith('text') && !f.name.endsWith('.txt')) {
-      toast(`只支持纯文本文件`); return;
+      toast('只支持纯文本文件'); return;
     }
     const text = await f.text();
     parseAndShow(text, f.name.replace(/\.[^.]+$/, ''));
     setTimeout(() => player?.play(), 60);
   });
 
-  // ── Gloss popover ───────────────────────────────────────
+  // ── Gloss popover ───────────────────────────────────
   let hoverTimer = null;
+  let glossPinned = false;          // 鼠标移到 popover 上时不消失
+  let currentWord = null;           // 当前 popover 关联的 .word 元素
   segsEl.addEventListener('mouseover', (e) => {
     const w = e.target.closest('.word[data-level]');
     if (!w || w.classList.contains('below-threshold')) return;
@@ -356,63 +564,115 @@ The custodian switches off the reading lamps one by one, and the building exhale
   segsEl.addEventListener('mouseout', (e) => {
     if (!e.target.closest('.word')) return;
     clearTimeout(hoverTimer);
-    gloss.classList.remove('show');
+    // 延迟关闭，给鼠标移到 popover 上的时间
+    hoverTimer = setTimeout(() => { if (!glossPinned) gloss.classList.remove('show'); }, 120);
   });
-  function showGloss(w) {
+  gloss.addEventListener('mouseenter', () => { glossPinned = true; clearTimeout(hoverTimer); });
+  gloss.addEventListener('mouseleave', () => { glossPinned = false; gloss.classList.remove('show'); });
+
+  async function showGloss(w) {
+    currentWord = w;
     const r = w.getBoundingClientRect();
     const lvl = w.dataset.level;
     $('#glossWord').textContent = w.dataset.base || w.textContent;
-    $('#glossPos').textContent = w.dataset.pos || '';
+    $('#glossPos').textContent  = w.dataset.pos || '';
     $('#glossLevel').textContent = TIER_LABEL[lvl];
-    $('#glossText').textContent = w.dataset.gloss || '';
+    $('#glossText').textContent  = w.dataset.gloss || '';
     const badge = $('#glossBadge');
     badge.style.color = TIER_COLOR[lvl];
     badge.querySelector('.dot').style.background = TIER_COLOR[lvl];
+    // 收藏按钮状态
+    const base = w.dataset.base;
+    const saved = await Vocab.has(base);
+    updateGlossSaveBtn(saved);
     gloss.style.left = (r.left + r.width / 2) + 'px';
-    gloss.style.top = r.top + 'px';
+    gloss.style.top  = r.top + 'px';
     gloss.classList.add('show');
   }
 
-  // ── Selection bar ───────────────────────────────────────
-  document.addEventListener('mouseup', () => {
-    setTimeout(checkSelection, 0);
+  function updateGlossSaveBtn(saved) {
+    const btn = $('#glossSave');
+    btn.classList.toggle('is-saved', saved);
+    $('#glossSaveLabel').textContent = saved ? '已收藏 · 移除' : '加入生词本';
+  }
+
+  // 点击收藏按钮
+  $('#glossSave').addEventListener('click', async () => {
+    const w = currentWord;
+    if (!w) return;
+    const base = w.dataset.base;
+    const saved = await Vocab.has(base);
+    if (saved) {
+      await Vocab.remove(base);
+      // 移除文章里所有该词的 .saved 标记
+      segsEl.querySelectorAll(`.word[data-base="${CSS.escape(base)}"]`).forEach(el => el.classList.remove('saved'));
+      updateGlossSaveBtn(false);
+      toast('已从生词本移除');
+    } else {
+      // 抓取上下文（所在段落的全文）
+      const segEl  = w.closest('.seg');
+      const ctxEl  = segEl?.querySelector('p');
+      const context = ctxEl ? ctxEl.textContent.trim() : '';
+      const articleTitle = titleEl.textContent.trim();
+      await Vocab.add({
+        base, raw: w.textContent,
+        level: w.dataset.level, pos: w.dataset.pos, gloss: w.dataset.gloss,
+        context, articleTitle,
+      });
+      segsEl.querySelectorAll(`.word[data-base="${CSS.escape(base)}"]`).forEach(el => el.classList.add('saved'));
+      updateGlossSaveBtn(true);
+      toast('已加入生词本');
+    }
+    updateVocabCount();
   });
+
+  // 文章渲染后，给所有已收藏的词加上 .saved class
+  async function markSavedWords() {
+    const all = await Vocab.getAll();
+    const set = new Set(all.map(w => w.base));
+    segsEl.querySelectorAll('.word[data-base]').forEach(el => {
+      if (set.has(el.dataset.base)) el.classList.add('saved');
+    });
+  }
+
+  // ── Selection bar ───────────────────────────────────
+  document.addEventListener('mouseup', () => setTimeout(checkSelection, 0));
   document.addEventListener('selectionchange', () => {
-    const s = window.getSelection();
-    if (!s.toString().trim()) selBar.classList.remove('show');
+    if (!window.getSelection().toString().trim()) selBar.classList.remove('show');
   });
   function checkSelection() {
     const s = window.getSelection();
     const text = s.toString().trim();
-    if (!text || !article.contains(s.anchorNode)) {
-      selBar.classList.remove('show'); return;
-    }
+    if (!text || !article.contains(s.anchorNode)) { selBar.classList.remove('show'); return; }
     const range = s.getRangeAt(0);
     const r = range.getBoundingClientRect();
     if (!r.width) { selBar.classList.remove('show'); return; }
     selBar.style.left = (r.left + r.width / 2) + 'px';
-    selBar.style.top = (r.bottom) + 'px';
+    selBar.style.top  = (r.bottom) + 'px';
     $('#selCount').textContent = `${Reader.wordCount(text)} 词`;
     selBar.classList.add('show');
     selBar.dataset.text = text;
   }
   $('#selBtn').addEventListener('click', () => {
     const text = selBar.dataset.text;
-    if (text) {
-      player?.speakText(text);
-      toast('重读所选 · ' + Reader.wordCount(text) + ' 词');
-    }
+    if (text) { player?.speakText(text); toast('重读所选 · ' + Reader.wordCount(text) + ' 词'); }
   });
 
-  // ── Transport ────────────────────────────────────────────
-  $('#trPlay').addEventListener('click', () => player?.toggle());
-  $('#trPrev').addEventListener('click', () => player?.prev());
-  $('#trNext').addEventListener('click', () => player?.next());
+  // ── Transport ───────────────────────────────────────
+  const ICON_PLAY  = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`;
+  const ICON_PAUSE = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>`;
+  function syncPlayBtn() {
+    $('#trPlay').innerHTML = (player?.isPlaying()) ? ICON_PAUSE : ICON_PLAY;
+  }
 
-  // ── Keyboard shortcuts ──────────────────────────────────
+  $('#trPlay').addEventListener('click', () => { player?.toggle(); syncPlayBtn(); });
+  $('#trPrev').addEventListener('click', () => { player?.prev(); setTimeout(syncPlayBtn, 30); });
+  $('#trNext').addEventListener('click', () => { player?.next(); setTimeout(syncPlayBtn, 30); });
+
+  // ── Keyboard shortcuts ──────────────────────────────
   document.addEventListener('keydown', (e) => {
     if (e.target.matches('textarea, input, [contenteditable]')) return;
-    if (e.key === ' ') { e.preventDefault(); player?.toggle(); }
+    if (e.key === ' ') { e.preventDefault(); player?.toggle(); syncPlayBtn(); }
     else if (e.key.toLowerCase() === 'l') player?.replay();
     else if (e.key.toLowerCase() === 'n') player?.next();
     else if (e.key.toLowerCase() === 'r') {
@@ -421,41 +681,80 @@ The custodian switches off the reading lamps one by one, and the building exhale
     }
   });
 
-  // ── Settings popover ────────────────────────────────────
-  function populateVoices() {
+  // ── Voice ───────────────────────────────────────────
+  const AZURE_VOICES = [
+    { value: 'en-US-JennyNeural',   label: 'Jenny · 美式女声（推荐）' },
+    { value: 'en-US-AriaNeural',    label: 'Aria · 美式女声·新闻腔' },
+    { value: 'en-US-GuyNeural',     label: 'Guy · 美式男声' },
+    { value: 'en-US-DavisNeural',   label: 'Davis · 美式男声·休闲' },
+    { value: 'en-GB-SoniaNeural',   label: 'Sonia · 英式女声' },
+    { value: 'en-GB-RyanNeural',    label: 'Ryan · 英式男声' },
+    { value: 'en-AU-NatashaNeural', label: 'Natasha · 澳式女声' },
+  ];
+
+  async function populateVoices() {
     const sel = $('#cfgVoice');
-    const voices = speechSynthesis.getVoices().filter(v => /en[-_]/i.test(v.lang));
     sel.innerHTML = '';
-    if (!voices.length) {
-      sel.innerHTML = '<option>（系统未提供英文音色）</option>';
-      return;
-    }
-    voices.forEach(v => {
-      const o = document.createElement('option');
-      o.value = v.voiceURI;
-      o.textContent = `${v.name} · ${v.lang}${v.default ? ' · default' : ''}`;
-      sel.appendChild(o);
-    });
-    if (config.voiceURI && voices.some(v => v.voiceURI === config.voiceURI)) {
-      sel.value = config.voiceURI;
+    const apiOk = window.TTSClient && await TTSClient.isAPIAvailable().catch(() => false);
+    if (apiOk) {
+      AZURE_VOICES.forEach(v => {
+        const o = document.createElement('option');
+        o.value = v.value;
+        o.textContent = v.label;
+        sel.appendChild(o);
+      });
+      const saved = config.voiceURI;
+      sel.value = (saved && AZURE_VOICES.some(v => v.value === saved)) ? saved : AZURE_VOICES[0].value;
+      config.voiceURI = sel.value;
+    } else {
+      // Fallback: browser Web Speech voices
+      const voices = (typeof speechSynthesis !== 'undefined')
+        ? speechSynthesis.getVoices().filter(v => /en[-_]/i.test(v.lang))
+        : [];
+      if (!voices.length) {
+        sel.innerHTML = '<option value="">（系统未提供英文音色）</option>';
+        return;
+      }
+      voices.forEach(v => {
+        const o = document.createElement('option');
+        o.value = v.voiceURI;
+        o.textContent = `${v.name} · ${v.lang}${v.default ? ' · default' : ''}`;
+        sel.appendChild(o);
+      });
+      if (config.voiceURI && voices.some(v => v.voiceURI === config.voiceURI)) {
+        sel.value = config.voiceURI;
+      }
     }
   }
+
   if (typeof speechSynthesis !== 'undefined') {
     speechSynthesis.onvoiceschanged = populateVoices;
-    populateVoices();
   }
+  populateVoices();
   $('#cfgVoice').addEventListener('change', e => { config.voiceURI = e.target.value; saveConfig(); });
-  $('#cfgRate').addEventListener('input', e => {
-    config.rate = parseFloat(e.target.value);
-    $('#cfgRateLabel').textContent = config.rate.toFixed(2) + '×';
-    saveConfig();
-  });
+
+  // ── Gap slider ──────────────────────────────────────
   $('#cfgGap').addEventListener('input', e => {
     config.gap = parseInt(e.target.value, 10);
     $('#cfgGapLabel').textContent = config.gap + 'ms';
     saveConfig();
   });
-  // Threshold toggle.
+
+  // ── Pace chips ──────────────────────────────────────
+  function syncPaceChips() {
+    $$('#paceChips button').forEach(b => {
+      b.classList.toggle('on', parseFloat(b.dataset.rate) === config.rate);
+    });
+  }
+  $('#paceChips').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-rate]');
+    if (!b) return;
+    config.rate = parseFloat(b.dataset.rate);
+    saveConfig();
+    syncPaceChips();
+  });
+
+  // ── Threshold ───────────────────────────────────────
   $('#cfgThreshold').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     $$('#cfgThreshold button').forEach(x => x.classList.remove('on'));
@@ -467,24 +766,14 @@ The custodian switches off the reading lamps one by one, and the building exhale
       $('#metaThreshold').textContent = `threshold ≥ ${TIER_LABEL[config.threshold]}`;
     }
   });
-  // Reflect saved config.
-  $('#cfgRate').value = config.rate;
-  $('#cfgRateLabel').textContent = config.rate.toFixed(2) + '×';
+
+  // ── Reflect saved config ────────────────────────────
   $('#cfgGap').value = config.gap;
   $('#cfgGapLabel').textContent = config.gap + 'ms';
   $$('#cfgThreshold button').forEach(x => x.classList.toggle('on', x.dataset.th === config.threshold));
+  syncPaceChips();
 
-  $('#btnSettings').addEventListener('click', (e) => {
-    e.stopPropagation();
-    settings.classList.toggle('show');
-  });
-  document.addEventListener('click', (e) => {
-    if (!settings.contains(e.target) && !$('#btnSettings').contains(e.target)) {
-      settings.classList.remove('show');
-    }
-  });
-
-  // ── Toast helper ─────────────────────────────────────────
+  // ── Toast helper ────────────────────────────────────
   let toastTm;
   function toast(msg) {
     toastEl.textContent = msg;
@@ -493,7 +782,134 @@ The custodian switches off the reading lamps one by one, and the building exhale
     toastTm = setTimeout(() => toastEl.classList.remove('show'), 1600);
   }
 
-  // ── Boot ─────────────────────────────────────────────────
+  // ── 词典初始化 ───────────────────────────────────────
+  // 先加载 cet4+cet6（最常用），其余在解析时补全
+  DictLoader.init().then(() => DictLoader.load(['cet4', 'cet6'])).catch(() => {});
+
+  // ── 生词本 ────────────────────────────────────────────
+  const vocabModal = $('#vocabModal');
+
+  async function updateVocabCount() {
+    const n = await Vocab.count();
+    $('#vocabCount').textContent = n;
+    $('#vocabModalCount').textContent = n;
+  }
+  Vocab.init().then(updateVocabCount).catch(() => {});
+
+  async function openVocab() {
+    const all = await Vocab.getAll();
+    const listEl = $('#vocabList');
+    listEl.innerHTML = '';
+    $('#vocabEmpty').hidden = all.length > 0;
+    all.forEach(w => {
+      const item = document.createElement('div');
+      item.className = 'vocab-item';
+      const color = TIER_COLOR[w.level] || 'var(--ink-3)';
+      const ctxHTML = w.context
+        ? w.context.replace(new RegExp(`\\b(${w.raw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})\\b`, 'i'),
+                           '<mark>$1</mark>')
+        : '';
+      item.innerHTML = `
+        <div class="vocab-head">
+          <span class="vocab-word">${w.base}</span>
+          <span class="vocab-pos">${w.pos || ''}</span>
+          <span class="vocab-level" style="color:${color};border-color:${color};">${TIER_LABEL[w.level] || ''}</span>
+          <span class="vocab-spacer"></span>
+          <button class="vocab-del" data-base="${w.base}" title="移除">✕</button>
+        </div>
+        <div class="vocab-gloss">${w.gloss || ''}</div>
+        ${ctxHTML ? `<div class="vocab-context">${ctxHTML}</div>` : ''}
+        ${w.articleTitle ? `<div class="vocab-source">来源：${w.articleTitle}</div>` : ''}
+      `;
+      listEl.appendChild(item);
+    });
+    vocabModal.hidden = false;
+    requestAnimationFrame(() => vocabModal.classList.add('show'));
+  }
+
+  function closeVocab() {
+    vocabModal.classList.remove('show');
+    setTimeout(() => { vocabModal.hidden = true; }, 180);
+  }
+
+  $('#btnVocab').addEventListener('click', openVocab);
+  $('#btnVocabClose').addEventListener('click', closeVocab);
+  vocabModal.addEventListener('click', (e) => { if (e.target === vocabModal) closeVocab(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !vocabModal.hidden) closeVocab();
+  });
+
+  // 删除单条
+  $('#vocabList').addEventListener('click', async (e) => {
+    const b = e.target.closest('.vocab-del');
+    if (!b) return;
+    const base = b.dataset.base;
+    await Vocab.remove(base);
+    // 同步更新文章 DOM
+    segsEl.querySelectorAll(`.word[data-base="${CSS.escape(base)}"]`).forEach(el => el.classList.remove('saved'));
+    if (currentWord && currentWord.dataset.base === base) updateGlossSaveBtn(false);
+    await updateVocabCount();
+    openVocab();   // 重新渲染列表
+  });
+
+  // 清空
+  $('#btnVocabClear').addEventListener('click', async () => {
+    if (!confirm('确定要清空整个生词本？这个操作不可撤销。')) return;
+    await Vocab.clear();
+    segsEl.querySelectorAll('.word.saved').forEach(el => el.classList.remove('saved'));
+    if (currentWord) updateGlossSaveBtn(false);
+    await updateVocabCount();
+    openVocab();
+    toast('生词本已清空');
+  });
+
+  // 导出
+  $('#btnVocabExport').addEventListener('click', async () => {
+    const json = await Vocab.exportJSON();
+    const blob = new Blob([json], { type: 'application/json' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    const dt   = new Date().toISOString().slice(0,10);
+    a.href = url; a.download = `vocab-${dt}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+    toast('已导出');
+  });
+
+  // 导入
+  $('#vocabImportInput').addEventListener('change', async (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    try {
+      const text = await f.text();
+      const n = await Vocab.importJSON(text);
+      await updateVocabCount();
+      openVocab();
+      // 文章里同步标记新词
+      if (segments.length) await markSavedWords();
+      toast(`已导入 ${n} 个词`);
+    } catch (err) {
+      toast('导入失败：' + err.message);
+    } finally {
+      e.target.value = '';
+    }
+  });
+
+  // ── 移动端抽屉 ────────────────────────────────────────
+  const mobileMenu     = $('#mobileMenu');
+  const drawerBackdrop = $('#drawerBackdrop');
+  function toggleDrawer(open) {
+    const willOpen = (open === undefined) ? !document.body.classList.contains('drawer-open') : open;
+    document.body.classList.toggle('drawer-open', willOpen);
+  }
+  mobileMenu.addEventListener('click', () => toggleDrawer());
+  drawerBackdrop.addEventListener('click', () => toggleDrawer(false));
+  // 点击左栏内的按钮后自动关闭抽屉
+  $('.rail-left').addEventListener('click', (e) => {
+    if (window.innerWidth > 860) return;
+    if (e.target.closest('button, a')) toggleDrawer(false);
+  });
+
   paste.focus();
 })();
 </script>

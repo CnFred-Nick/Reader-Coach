@@ -1,4 +1,4 @@
-// Reader Coach · prototype core logic.
+// Follow Me · prototype core logic.
 // Segmenter, tokenizer, leveler, renderer, TTS-backed player, hover
 // glossary, and selection-bar — all the modules from §3 of the design doc,
 // implemented in vanilla JS for the single-file prototype.
@@ -22,13 +22,27 @@ function wordCount(s) {
 function splitSentences(p) {
   // Place a fence after every ".?!。！？" that's followed by whitespace +
   // capital letter / end-of-string / quote. Avoids breaking "Dr." or "U.S.".
+
+  // Known multi-letter abbreviations that end with "."
+  const ABBREVS = /^(Dr|Mr|Mrs|Ms|Prof|Jr|Sr|St|vs|etc|approx|Dept|Est|Govt|Intl|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec|No|Vol|Ave|Blvd|Rd|Sq|Inc|Ltd|Corp|Co|Fig|pp|ed|eds|cf|al)$/i;
+
   const out = [];
   let buf = '';
   for (let i = 0; i < p.length; i++) {
     buf += p[i];
     if (/[.!?。！？]/.test(p[i])) {
       // Eat trailing close-quote / paren.
-      while (i + 1 < p.length && /[”’"')\]]/.test(p[i+1])) { buf += p[++i]; }
+      while (i + 1 < p.length && /["’‘')\]]/.test(p[i+1])) { buf += p[++i]; }
+
+      // Skip abbreviations:
+      // 1. Single uppercase letter → U. S. A. (parts of U.S., U.K., etc.)
+      // 2. Known abbreviation list → Dr. Mr. Jan. Inc. etc.
+      const wordMatch = buf.match(/\b([A-Za-z]+)\.$/);
+      if (wordMatch) {
+        const word = wordMatch[1];
+        if ((word.length === 1 && /[A-Z]/.test(word)) || ABBREVS.test(word)) continue;
+      }
+
       const next = p.slice(i + 1).match(/^\s+(\S)/);
       if (!next || /[A-Z\u4e00-\u9fff]/.test(next[1])) {
         out.push(buf.trim()); buf = '';
@@ -214,44 +228,61 @@ function createPlayer({ segments, root, config, onProgress, onSegmentChange }) {
     setActive(cursor);
     if (cursor >= segments.length) { stop(); return; }
     const seg = segments[cursor];
-    const u = new SpeechSynthesisUtterance(seg.text);
-    const v = getVoice();
-    if (v) u.voice = v;
-    u.rate = config.rate;
-    u.pitch = 1;
-    u.lang = (v && v.lang) || 'en-US';
-    currentUtter = u;
     utterStart = performance.now();
-    // Estimate by word count + rate. SpeechSynthesisEvent.boundary would
-    // be more accurate but support varies wildly between browsers.
     utterEstMs = (seg.wordCount / (2.6 * config.rate)) * 1000;
-    u.onend = () => {
-      if (u !== currentUtter) return;     // got cancelled / replaced
+
+    function onSegEnd() {
       currentUtter = null;
-      setActive(cursor, true);            // surface tail buttons
+      setActive(cursor, true);
       onProgress && onProgress(cursor, 1);
-      // Auto-advance after a short, configurable gap unless paused.
       setTimeout(() => {
         if (!playing || currentUtter) return;
         if (root.querySelector(`.seg[data-idx="${cursor}"]`)?.classList.contains('is-completed')) {
-          // Still showing tail buttons — advance to next segment.
           if (cursor + 1 < segments.length) speak(cursor + 1);
           else stop();
         }
       }, config.gap);
-    };
-    u.onerror = () => { currentUtter = null; };
-    speechSynthesis.cancel();
-    speechSynthesis.speak(u);
-    tickProgress();
+    }
+
+    if (window.TTSClient) {
+      // ── 云端 TTS 路径 ──────────────────────────────────
+      const token = {};            // 用于检测是否已被 stop() 取消
+      currentUtter = token;
+      tickProgress();
+      TTSClient.speak(seg.text, { rate: config.rate, voice: config.voiceURI || undefined })
+        .then(() => { if (currentUtter === token) onSegEnd(); })
+        .catch(() => { if (currentUtter === token) { currentUtter = null; } });
+    } else {
+      // ── Web Speech 降级路径 ────────────────────────────
+      const u = new SpeechSynthesisUtterance(seg.text);
+      const v = getVoice();
+      if (v) u.voice = v;
+      u.rate = config.rate; u.pitch = 1;
+      u.lang = (v && v.lang) || 'en-US';
+      currentUtter = u;
+      u.onend   = () => { if (u !== currentUtter) return; onSegEnd(); };
+      u.onerror = () => { currentUtter = null; };
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+      tickProgress();
+    }
   }
 
   function tickProgress() {
     cancelAnimationFrame(rafId);
+    let prefetched = false;
     const loop = () => {
       if (!currentUtter || !playing) return;
       const t = Math.min(1, (performance.now() - utterStart) / utterEstMs);
       onProgress && onProgress(cursor, t);
+      // 播到 60% 时预加载下一段，消除段间网络延迟
+      if (!prefetched && t >= 0.6 && window.TTSClient?.prefetch) {
+        const next = cursor + 1;
+        if (next < segments.length) {
+          TTSClient.prefetch(segments[next].text, { rate: config.rate, voice: config.voiceURI || undefined });
+          prefetched = true;
+        }
+      }
       if (t < 1) rafId = requestAnimationFrame(loop);
     };
     rafId = requestAnimationFrame(loop);
@@ -260,9 +291,9 @@ function createPlayer({ segments, root, config, onProgress, onSegmentChange }) {
   function play() {
     if (playing && currentUtter) return;
     playing = true;
-    if (speechSynthesis.paused) {
+    if (!window.TTSClient && speechSynthesis.paused) {
       speechSynthesis.resume();
-      utterStart = performance.now() - utterEstMs * 0;  // approximation
+      utterStart = performance.now() - utterEstMs * 0;
       tickProgress();
     } else if (!currentUtter) {
       speak(cursor);
@@ -270,7 +301,10 @@ function createPlayer({ segments, root, config, onProgress, onSegmentChange }) {
   }
   function pause() {
     playing = false;
-    if (speechSynthesis.speaking && !speechSynthesis.paused) {
+    if (window.TTSClient) {
+      TTSClient.stop();
+      currentUtter = null;
+    } else if (speechSynthesis.speaking && !speechSynthesis.paused) {
       speechSynthesis.pause();
     }
   }
@@ -278,7 +312,9 @@ function createPlayer({ segments, root, config, onProgress, onSegmentChange }) {
   function stop() {
     playing = false;
     cancelAnimationFrame(rafId);
-    speechSynthesis.cancel();
+    if (currentUtter) currentUtter._cancelled = true;
+    if (window.TTSClient) TTSClient.stop();
+    else speechSynthesis.cancel();
     currentUtter = null;
   }
   function replay() {
@@ -294,16 +330,20 @@ function createPlayer({ segments, root, config, onProgress, onSegmentChange }) {
     stop(); playing = true; speak(idx);
   }
   function speakText(text) {
-    // For "重读所选" — speaks an arbitrary string without disturbing
-    // the segment cursor. Resumes article playback afterwards.
     const wasPlaying = playing;
     stop();
-    const u = new SpeechSynthesisUtterance(text);
-    const v = getVoice();
-    if (v) u.voice = v;
-    u.rate = config.rate;
-    u.onend = () => { if (wasPlaying) { playing = true; speak(cursor); } };
-    speechSynthesis.speak(u);
+    if (window.TTSClient) {
+      TTSClient.speak(text, { rate: config.rate, voice: config.voiceURI || undefined })
+        .then(() => { if (wasPlaying) { playing = true; speak(cursor); } })
+        .catch(() => {});
+    } else {
+      const u = new SpeechSynthesisUtterance(text);
+      const v = getVoice();
+      if (v) u.voice = v;
+      u.rate = config.rate;
+      u.onend = () => { if (wasPlaying) { playing = true; speak(cursor); } };
+      speechSynthesis.speak(u);
+    }
   }
   function reconfigure(patch) {
     Object.assign(config, patch);

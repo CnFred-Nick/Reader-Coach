@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>跟读侠 Reader Coach · 把任何英文文章变成一节跟读课</title>
+<title>Follow Me · 把任何英文文章变成一节跟读课</title>
 <meta name="description" content="粘贴一篇英文文章，自动断句、按 CET-4 到 GRE 五档染色、悬停查中文释义、分段朗读。给备考与外刊读者的轻量精读工具。" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,15 +16,14 @@
 <nav class="nav" id="nav">
   <a href="#top" class="brand">
     <span class="brand-dot"></span>
-    Reader Coach
-    <span class="brand-cn">· 跟读侠</span>
+    Follow Me
+    <span class="brand-cn">· 跟我读</span>
   </a>
   <div class="nav-spacer"></div>
   <div class="nav-links">
     <a href="#how">如何使用</a>
     <a href="#levels">难度分级</a>
     <a href="#features">核心功能</a>
-    <a href="#roadmap">路线图</a>
   </div>
   <a href="App.html" class="nav-cta">
     打开网页版
@@ -45,7 +44,7 @@
     </h1>
 
     <p class="lede">
-      粘贴一篇外刊、一段课文、一篇散文，跟读侠会自动按一口气可读完的节奏切段、把 CET-4 到 GRE 的难词分五档染色、朗读全文，并允许你重读任意一段或框选任意一句重新跟读。无注册，无登录，打开即用。
+      粘贴一篇外刊、一段课文、一篇散文，Follow Me会自动按一口气可读完的节奏切段、把 CET-4 到 GRE 的难词分五档染色、朗读全文，并允许你重读任意一段或框选任意一句重新跟读。无注册，无登录，打开即用。
     </p>
 
     <div class="hero-cta">
@@ -273,87 +272,6 @@ the stacks...</code>
   </div>
 </section>
 
-<!-- ── Roadmap ────────────────────────────────────────────── -->
-<section class="section" id="roadmap">
-  <div class="container">
-    <div class="section-eyebrow">Roadmap</div>
-    <h2 class="section-title serif">从单文件原型<br>到完整的精读伙伴。</h2>
-    <p class="section-sub">公开陈列我们正在走的每一步。每个 Phase 的功能与时间线都写在这里——做了什么、还差什么，没有藏着。</p>
-
-    <div class="roadmap">
-
-      <div class="phase active">
-        <div class="phase-meta">
-          <span class="phase-label">Phase 0</span>
-          <span class="phase-when">本周 · 2026-05</span>
-          <span class="phase-tag">原型 · 已发布</span>
-        </div>
-        <div class="phase-body">
-          <h4>单文件 HTML 原型</h4>
-          <p>双击即开、无依赖、无后端。把核心闭环跑通：导入 → 断句 → 染色 → 朗读 → 段尾按钮 → 框选重读。</p>
-          <ul>
-            <li>内嵌约 1500 词的五档分级词典</li>
-            <li>默认 Web Speech API；云端 TTS 接入位预留</li>
-            <li>设置自动存 localStorage</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="phase">
-        <div class="phase-meta">
-          <span class="phase-label">Phase 1</span>
-          <span class="phase-when">2026 Q3 · 4 周</span>
-          <span class="phase-tag">MVP</span>
-        </div>
-        <div class="phase-body">
-          <h4>MVP · 自有后端 + 远程词典</h4>
-          <p>前端升级为 React + Vite + Tailwind；轻量 Node 后端做 /api/tts 代理 ElevenLabs，前端零 Key 暴露。词典从远程 JSON 拉取，按级别懒加载，覆盖到约 1.5 万词。</p>
-          <ul>
-            <li>键盘快捷键：<kbd>Space</kbd> 暂停 · <kbd>L</kbd> 重读 · <kbd>N</kbd> 下一段</li>
-            <li>IndexedDB 缓存远程词条</li>
-            <li>移动端响应式适配</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="phase">
-        <div class="phase-meta">
-          <span class="phase-label">Phase 2</span>
-          <span class="phase-when">2026 Q4 · 3 个月</span>
-          <span class="phase-tag">V1 正式版</span>
-        </div>
-        <div class="phase-body">
-          <h4>账号 + 生词本 + 听写模式</h4>
-          <p>把跟读侠从「工具」做成「伙伴」。引入账号体系、生词本、复习算法、句子级 word-by-word 高亮。</p>
-          <ul>
-            <li>听写模式：隐藏文本 → 打字回放 → diff 标红</li>
-            <li>生词本导出 CSV / Anki 卡片</li>
-            <li>音频按 hash 复用与缓存</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="phase">
-        <div class="phase-meta">
-          <span class="phase-label">Phase 3</span>
-          <span class="phase-when">长期</span>
-          <span class="phase-tag">远景</span>
-        </div>
-        <div class="phase-body">
-          <h4>个性化 · 发音评分 · 社区</h4>
-          <p>LLM 根据你的生词本智能挑选合适难度的外刊；接入 Speechace / Azure Pronunciation Assessment 做发音评分；让大家可以上传自己的录音互相点评。</p>
-          <ul>
-            <li>跟读计划：每日推送，按难度递增</li>
-            <li>发音评分与气口建议</li>
-            <li>社区跟读墙</li>
-          </ul>
-        </div>
-      </div>
-
-    </div>
-  </div>
-</section>
-
 <!-- ── Final CTA ──────────────────────────────────────────── -->
 <section style="padding: 96px 0 24px;">
   <div class="cta-block">
@@ -364,17 +282,14 @@ the stacks...</code>
         立即打开网页版
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
       </a>
-      <a class="btn btn-ghost" href="Reader Coach.html">查看 4 个视觉方向</a>
     </div>
   </div>
 </section>
 
 <footer class="footer">
-  <div>© 2026 Reader Coach · 跟读侠 · v0.1 prototype</div>
+  <div>© 2026 Follow Me · v0.1 prototype</div>
   <div class="footer-links">
     <a href="App.html">网页版</a>
-    <a href="Reader Coach.html">设计稿</a>
-    <a href="#roadmap">路线图</a>
     <a href="#top">回到顶部</a>
   </div>
 </footer>
