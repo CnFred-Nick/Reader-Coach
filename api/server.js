@@ -11,10 +11,10 @@ const PORT = process.env.PORT || 3001;
 app.use(express.json({ limit: '50kb' }));
 app.use(cors({ origin: process.env.ALLOWED_ORIGIN || '*' }));
 
-// 全局限流：每 IP 每分钟 60 次
+// 全局限流：每 IP 每分钟 200 次（查词会高频触发）
 app.use('/api', rateLimit({
   windowMs: 60 * 1000,
-  max: 60,
+  max: 200,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: '请求太频繁，请稍后再试' },
@@ -23,6 +23,7 @@ app.use('/api', rateLimit({
 // ── API 路由 ────────────────────────────────────────────
 app.use('/api/tts',     require('./routes/tts'));
 app.use('/api/extract', require('./routes/extract'));
+app.use('/api/lookup',  require('./routes/lookup'));
 app.use('/api/health',  require('./routes/health'));
 
 // ── 静态文件（前端）─────────────────────────────────────

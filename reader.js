@@ -137,6 +137,10 @@ function renderArticle(rawText, opts = {}) {
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>
           重读本段
         </button>
+        <button class="btn-tail" data-act="share">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+          生成卡片
+        </button>
         <button class="btn-tail primary" data-act="next">
           继续整篇
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
@@ -251,7 +255,17 @@ function createPlayer({ segments, root, config, onProgress, onSegmentChange }) {
       tickProgress();
       TTSClient.speak(seg.text, { rate: config.rate, voice: config.voiceURI || undefined })
         .then(() => { if (currentUtter === token) onSegEnd(); })
-        .catch(() => { if (currentUtter === token) { currentUtter = null; } });
+        .catch((err) => {
+          if (currentUtter !== token) return;
+          currentUtter = null;
+          console.warn('[TTS] segment failed, skipping:', err && err.message);
+          // 失败也别卡住整篇：等 gap 后跳到下一段
+          setTimeout(() => {
+            if (!playing) return;
+            if (cursor + 1 < segments.length) speak(cursor + 1);
+            else stop();
+          }, config.gap);
+        });
     } else {
       // ── Web Speech 降级路径 ────────────────────────────
       const u = new SpeechSynthesisUtterance(seg.text);

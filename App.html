@@ -39,24 +39,61 @@
       <div class="reading-sub">segment</div>
     </div>
 
-    <!-- Pace chips -->
-    <div class="rail-block">
-      <div class="rail-label">Pace</div>
-      <div class="pace-chips" id="paceChips">
-        <button data-rate="0.8">0.8×</button>
-        <button data-rate="1.0" class="on">1.0×</button>
-        <button data-rate="1.2">1.2×</button>
-        <button data-rate="1.5">1.5×</button>
+    <!-- Hidden 兼容元素：Pace / Gap UI 已移除，JS 默认值仍可用 -->
+    <div hidden>
+      <div id="paceChips">
+        <button data-rate="0.8"></button><button data-rate="1.0" class="on"></button>
+        <button data-rate="1.2"></button><button data-rate="1.5"></button>
       </div>
-      <!-- Hidden backing inputs kept for JS compatibility -->
-      <input id="cfgRate" type="range" min="0.6" max="1.5" step="0.05" value="1.0" hidden>
-      <span id="cfgRateLabel" hidden>1.0×</span>
+      <input id="cfgRate" type="range" min="0.6" max="1.5" step="0.05" value="1.0">
+      <span id="cfgRateLabel">1.0×</span>
+      <input id="cfgGap" type="range" min="0" max="800" step="50" value="150">
+      <span id="cfgGapLabel">150ms</span>
     </div>
 
-    <!-- Gap -->
+    <!-- Difficulty (从右栏移过来) -->
     <div class="rail-block">
-      <div class="rail-label">段间停顿 <span class="rail-val" id="cfgGapLabel">150ms</span></div>
-      <input id="cfgGap" type="range" min="0" max="800" step="50" value="150" class="rail-slider">
+      <div class="rail-label">Difficulty</div>
+      <div class="diff-list">
+        <div class="diff-item">
+          <span class="diff-circle" style="color:var(--cet4);border-color:var(--cet4);">4</span>
+          <span class="diff-name">CET-4</span>
+          <span class="diff-count" id="cnt-cet4">—</span>
+        </div>
+        <div class="diff-item">
+          <span class="diff-circle" style="color:var(--cet6);border-color:var(--cet6);">6</span>
+          <span class="diff-name">CET-6</span>
+          <span class="diff-count" id="cnt-cet6">—</span>
+        </div>
+        <div class="diff-item">
+          <span class="diff-circle" style="color:var(--kaoyan);border-color:var(--kaoyan);">研</span>
+          <span class="diff-name">考研</span>
+          <span class="diff-count" id="cnt-kaoyan">—</span>
+        </div>
+        <div class="diff-item">
+          <span class="diff-circle" style="color:var(--ielts);border-color:var(--ielts);">雅</span>
+          <span class="diff-name">雅思</span>
+          <span class="diff-count" id="cnt-ielts">—</span>
+        </div>
+        <div class="diff-item">
+          <span class="diff-circle" style="color:var(--gre);border-color:var(--gre);">G</span>
+          <span class="diff-name">GRE</span>
+          <span class="diff-count" id="cnt-gre">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Threshold (从右栏移过来) -->
+    <div class="rail-block">
+      <div class="rail-label">Threshold</div>
+      <div class="thresh-list" id="cfgThreshold">
+        <button data-th="cet4" class="on">≥ CET-4</button>
+        <button data-th="cet6">≥ CET-6</button>
+        <button data-th="kaoyan">≥ 考研</button>
+        <button data-th="ielts">≥ 雅思</button>
+        <button data-th="gre">≥ GRE</button>
+      </div>
+      <div class="thresh-note">以下难度的词不标色</div>
     </div>
 
     <!-- Voice -->
@@ -72,6 +109,14 @@
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:6px;"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
         生词本 <span class="rail-count" id="vocabCount">0</span>
       </button>
+      <button class="rail-btn" id="btnArticles">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:6px;"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        文章库 <span class="rail-count" id="articlesCount">0</span>
+      </button>
+      <button class="rail-btn" id="btnTheme">
+        <span id="themeIcon" style="margin-right:6px;display:inline-flex;vertical-align:-2px;"></span>
+        <span id="themeLabel">深色模式</span>
+      </button>
       <button class="rail-btn clear" id="btnClear" hidden>清空文章</button>
     </div>
 
@@ -85,6 +130,17 @@
       </div>
     </div>
     <div id="statFlag" hidden></div>
+
+    <!-- Streak badge -->
+    <button class="streak-badge" id="streakBadge" title="今日打卡 · 查看详情">
+      <span class="streak-flame" id="streakFlame">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 0.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5 0.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/></svg>
+      </span>
+      <span class="streak-text">
+        <span class="streak-num"><span id="streakDays">0</span> 天</span>
+        <span class="streak-sub" id="streakSub">今日 0 / 5 分</span>
+      </span>
+    </button>
 
     <!-- Quote -->
     <div class="rail-quote">
@@ -100,10 +156,23 @@
     <!-- Empty state -->
     <div class="empty" id="empty">
       <div class="empty-kicker">Follow Me · Reading Room</div>
-      <h1 class="empty-title">把任何英文文章<br>变成一节<em>跟读课</em>。</h1>
-      <p class="empty-sub">粘贴一段英文（也可拖拽 .txt 进来），或贴一个外刊链接让我们替你抓取正文。</p>
+      <h1 class="empty-title" id="emptyTitle">把任何英文文章<br>变成一节<em>跟读课</em>。</h1>
+      <p class="empty-sub" id="emptySub">粘贴一段英文（也可拖拽 .txt 进来），或贴一个外刊链接让我们替你抓取正文。</p>
+
+      <!-- 模式切换 -->
+      <div class="mode-switch" id="modeSwitch" role="tablist">
+        <button data-mode="segments" class="on" role="tab">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          跟读模式
+        </button>
+        <button data-mode="doc" role="tab">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          文档阅读
+        </button>
+      </div>
+
       <div class="paste-wrap">
-        <div class="url-row">
+        <div class="url-row" id="urlRow">
           <input id="urlInput" class="url-input" type="url" placeholder="https://www.example.com/article  （粘贴外刊文章链接，自动抓取正文）" />
           <button class="col-btn" id="btnFetchUrl">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 12h13M12 5l7 7-7 7"/></svg>
@@ -117,7 +186,7 @@
           <button class="col-btn" id="btnLoadSample2">载入示例</button>
           <button class="col-btn primary" id="btnParse" disabled>
             <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-            解析并朗读
+            <span id="btnParseLabel">解析并朗读</span>
           </button>
         </div>
       </div>
@@ -150,58 +219,16 @@
         </div>
       </header>
 
+      <!-- 跟读模式：分段渲染 -->
       <div id="segments"></div>
+      <!-- 文档模式：MD 渲染（横向铺开） -->
+      <div id="docBody" class="doc-body" hidden></div>
     </section>
 
   </section>
 
-  <!-- ── Right Rail ──────────────────────────────────── -->
-  <aside class="rail rail-right">
+  <!-- Right rail removed: 内容已合并到左栏 -->
 
-    <div class="rail-block">
-      <div class="rail-label">Difficulty</div>
-      <div class="diff-list">
-        <div class="diff-item">
-          <span class="diff-circle" style="color:var(--cet4);border-color:var(--cet4);">4</span>
-          <span class="diff-name">CET-4</span>
-          <span class="diff-count" id="cnt-cet4">—</span>
-        </div>
-        <div class="diff-item">
-          <span class="diff-circle" style="color:var(--cet6);border-color:var(--cet6);">6</span>
-          <span class="diff-name">CET-6</span>
-          <span class="diff-count" id="cnt-cet6">—</span>
-        </div>
-        <div class="diff-item">
-          <span class="diff-circle" style="color:var(--kaoyan);border-color:var(--kaoyan);">研</span>
-          <span class="diff-name">考研</span>
-          <span class="diff-count" id="cnt-kaoyan">—</span>
-        </div>
-        <div class="diff-item">
-          <span class="diff-circle" style="color:var(--ielts);border-color:var(--ielts);">雅</span>
-          <span class="diff-name">雅思</span>
-          <span class="diff-count" id="cnt-ielts">—</span>
-        </div>
-        <div class="diff-item">
-          <span class="diff-circle" style="color:var(--gre);border-color:var(--gre);">G</span>
-          <span class="diff-name">GRE</span>
-          <span class="diff-count" id="cnt-gre">—</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="rail-block">
-      <div class="rail-label">Threshold</div>
-      <div class="thresh-list" id="cfgThreshold">
-        <button data-th="cet4" class="on">≥ CET-4</button>
-        <button data-th="cet6">≥ CET-6</button>
-        <button data-th="kaoyan">≥ 考研</button>
-        <button data-th="ielts">≥ 雅思</button>
-        <button data-th="gre">≥ GRE</button>
-      </div>
-      <div class="thresh-note">以下难度的词不标色</div>
-    </div>
-
-  </aside>
 
 </div><!-- /.v2-root -->
 
@@ -209,17 +236,39 @@
 <div class="gloss" id="gloss">
   <div class="gloss-head">
     <span class="gloss-word" id="glossWord">word</span>
-    <span class="gloss-pos"  id="glossPos">adj.</span>
+    <button class="gloss-audio" id="glossAudioUS" hidden title="美式发音">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+      <span>US</span>
+    </button>
+    <button class="gloss-audio" id="glossAudioUK" hidden title="英式发音">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M11 5L6 9H2v6h4l5 4V5z"/></svg>
+      <span>UK</span>
+    </button>
     <span class="gloss-spacer"></span>
     <span class="gloss-badge" id="glossBadge">
       <span class="dot"></span><span id="glossLevel"></span>
     </span>
   </div>
-  <div class="gloss-text" id="glossText">释义</div>
+  <div class="gloss-phon" id="glossPhonetic" hidden></div>
+  <div class="gloss-pos-row" id="glossQuickRow">
+    <span class="gloss-pos"  id="glossPos">adj.</span>
+    <div class="gloss-text"  id="glossText">释义</div>
+  </div>
+
+  <!-- 详细释义（异步加载） -->
+  <div class="gloss-detail" id="glossDetail" hidden>
+    <div class="gloss-meanings" id="glossMeanings"></div>
+  </div>
+  <div class="gloss-loading" id="glossLoading" hidden>查询详细释义…</div>
+
   <div class="gloss-foot">
     <button class="gloss-save" id="glossSave" title="加入生词本">
       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
       <span id="glossSaveLabel">加入生词本</span>
+    </button>
+    <button class="gloss-save" id="glossSpeak" title="TTS 朗读">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+      朗读
     </button>
   </div>
 </div>
@@ -251,6 +300,71 @@
   </div>
 </div>
 
+<!-- ── Share card modal ───────────────────────────── -->
+<div class="modal-mask" id="cardModal" hidden>
+  <div class="modal card-modal">
+    <header class="modal-head">
+      <div>
+        <div class="modal-kicker">Share Card</div>
+        <h2 class="modal-title">朗读卡片</h2>
+      </div>
+      <div class="modal-actions">
+        <button class="col-btn primary" id="btnCardDownload">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          下载 PNG
+        </button>
+        <button class="modal-close" id="btnCardClose" title="关闭 · Esc">✕</button>
+      </div>
+    </header>
+    <div class="modal-body card-modal-body">
+      <div class="card-preview-wrap">
+        <!-- 1080×1440 卡片：用 transform: scale 缩放预览 -->
+        <div class="share-card" id="shareCard" data-card-style="paper">
+          <div class="card-inner">
+            <div class="card-kicker">
+              <span class="card-dot"></span>
+              FOLLOW ME · READING ROOM
+            </div>
+            <div class="card-quote-mark">"</div>
+            <div class="card-text" id="cardText">…</div>
+            <div class="card-divider"></div>
+            <div class="card-footer">
+              <div class="card-source" id="cardSource"></div>
+              <div class="card-meta" id="cardMeta">followme.app</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-style-picker" id="cardStylePicker">
+        <button data-style="paper"      class="cs-chip on" title="暖纸 · 经典">
+          <span class="cs-swatch" style="background:#f4ede0;border-color:#8a3324;"></span>
+          <span class="cs-name">暖纸</span>
+        </button>
+        <button data-style="cream"      class="cs-chip" title="象牙">
+          <span class="cs-swatch" style="background:#faf4e6;"></span>
+          <span class="cs-name">象牙</span>
+        </button>
+        <button data-style="manuscript" class="cs-chip" title="手稿 · 羊皮纸">
+          <span class="cs-swatch" style="background:linear-gradient(135deg,#ede0c4 0%,#dcc89f 100%);"></span>
+          <span class="cs-name">手稿</span>
+        </button>
+        <button data-style="ink"        class="cs-chip" title="深夜 · 墨色">
+          <span class="cs-swatch" style="background:#1c1611;"></span>
+          <span class="cs-name">深夜</span>
+        </button>
+        <button data-style="forest"     class="cs-chip" title="森林 · 墨绿">
+          <span class="cs-swatch" style="background:#1e2e23;"></span>
+          <span class="cs-name">森林</span>
+        </button>
+        <button data-style="magazine"   class="cs-chip" title="杂志 · 编辑">
+          <span class="cs-swatch" style="background:linear-gradient(to right,#fff 50%,#d92626 50%);border-color:#000;"></span>
+          <span class="cs-name">杂志</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ── Vocab modal ────────────────────────────────── -->
 <div class="modal-mask" id="vocabModal" hidden>
   <div class="modal">
@@ -276,11 +390,216 @@
   </div>
 </div>
 
+<!-- ── Articles modal（文章库） ───────────────────── -->
+<div class="modal-mask" id="articlesModal" hidden>
+  <div class="modal articles-modal">
+    <header class="modal-head">
+      <div>
+        <div class="modal-kicker">My Library</div>
+        <h2 class="modal-title">文章库 <span class="modal-count" id="articlesModalCount">0</span></h2>
+      </div>
+      <div class="modal-actions">
+        <button class="col-btn" id="btnArticlesExport">导出 JSON</button>
+        <label class="col-btn" for="articlesImportInput" style="cursor:pointer;">导入 JSON</label>
+        <input type="file" id="articlesImportInput" accept=".json,application/json" hidden />
+        <button class="col-btn" id="btnArticlesClear">清空</button>
+        <button class="modal-close" id="btnArticlesClose" title="关闭 · Esc">✕</button>
+      </div>
+    </header>
+    <div class="modal-body">
+      <div class="vocab-empty" id="articlesEmpty" hidden>
+        <p>文章库还是空的。<br>每次粘贴或抓取的文章会自动保存到这里，<em>下次想读直接点开</em>。</p>
+      </div>
+      <div class="articles-list" id="articlesList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Streak modal ───────────────────────────────── -->
+<div class="modal-mask" id="streakModal" hidden>
+  <div class="modal streak-modal">
+    <header class="modal-head">
+      <div>
+        <div class="modal-kicker">My Reading Habit</div>
+        <h2 class="modal-title">阅读日历</h2>
+      </div>
+      <div class="modal-actions">
+        <button class="col-btn primary" id="btnStreakShare">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/></svg>
+          生成卡片
+        </button>
+        <button class="modal-close" id="btnStreakClose" title="关闭 · Esc">✕</button>
+      </div>
+    </header>
+    <div class="modal-body streak-modal-body">
+      <!-- 顶部三段大字 -->
+      <div class="streak-summary">
+        <div class="ss-cell">
+          <div class="ss-num"><span id="ssCurrent">0</span></div>
+          <div class="ss-label">当前连续</div>
+        </div>
+        <div class="ss-sep"></div>
+        <div class="ss-cell">
+          <div class="ss-num"><span id="ssLongest">0</span></div>
+          <div class="ss-label">历史最长</div>
+        </div>
+        <div class="ss-sep"></div>
+        <div class="ss-cell">
+          <div class="ss-num"><span id="ssTodayMin">0</span><span class="ss-num-sm">分</span></div>
+          <div class="ss-label">今日阅读</div>
+        </div>
+      </div>
+
+      <!-- 月历 -->
+      <div class="streak-cal-wrap">
+        <div class="streak-cal-nav">
+          <button class="cal-nav-btn" id="calPrev" title="上个月">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <div class="cal-title" id="calTitle">2026 年 5 月</div>
+          <button class="cal-nav-btn" id="calNext" title="下个月">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+        <div class="streak-cal-dow">
+          <span>一</span><span>二</span><span>三</span><span>四</span>
+          <span>五</span><span>六</span><span>日</span>
+        </div>
+        <div class="streak-cal" id="streakCal"></div>
+        <div class="streak-legend">
+          <span>少</span>
+          <span class="hl-cell hl-0"></span>
+          <span class="hl-cell hl-1"></span>
+          <span class="hl-cell hl-2"></span>
+          <span class="hl-cell hl-3"></span>
+          <span class="hl-cell hl-4"></span>
+          <span>多</span>
+        </div>
+      </div>
+
+      <!-- 总计 -->
+      <div class="streak-totals">
+        <div><b id="ttSeconds">0h 0m</b> 总阅读</div>
+        <div class="dot"></div>
+        <div><b id="ttArticles">0</b> 篇文章</div>
+        <div class="dot"></div>
+        <div><b id="ttSegments">0</b> 段</div>
+        <div class="dot"></div>
+        <div><b id="ttWords">0</b> 词</div>
+      </div>
+
+      <p class="streak-thresh-note">
+        每日满足任一即视为打卡：阅读 ≥ <b>5 分钟</b>，或完整朗读 ≥ <b>10 段</b>，或新加 ≥ <b>3 个生词</b>。
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ── Streak share card modal ───────────────────── -->
+<div class="modal-mask" id="streakCardModal" hidden>
+  <div class="modal card-modal">
+    <header class="modal-head">
+      <div>
+        <div class="modal-kicker">Share</div>
+        <h2 class="modal-title">阅读日历 · 卡片</h2>
+      </div>
+      <div class="modal-actions">
+        <button class="col-btn primary" id="btnStreakCardDownload">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          下载 PNG
+        </button>
+        <button class="modal-close" id="btnStreakCardClose" title="关闭 · Esc">✕</button>
+      </div>
+    </header>
+    <div class="modal-body card-modal-body">
+      <div class="card-preview-wrap">
+        <!-- 1080×1440 卡片 -->
+        <div class="share-card streak-card" id="streakCard" data-card-style="paper">
+          <div class="card-inner">
+            <div class="card-kicker">
+              <span class="card-dot"></span>
+              FOLLOW ME · READING HABIT
+            </div>
+
+            <!-- 顶部三段大数字 -->
+            <div class="sc-stats">
+              <div class="sc-stat">
+                <div class="sc-stat-num" id="scCurrent">0</div>
+                <div class="sc-stat-lbl">连续天数</div>
+              </div>
+              <div class="sc-stat">
+                <div class="sc-stat-num" id="scLongest">0</div>
+                <div class="sc-stat-lbl">历史最长</div>
+              </div>
+              <div class="sc-stat">
+                <div class="sc-stat-num"><span id="scTodayMin">0</span><span class="sc-stat-unit">分</span></div>
+                <div class="sc-stat-lbl">今日</div>
+              </div>
+            </div>
+
+            <!-- 月份标题 + 日历 -->
+            <div class="sc-cal-title" id="scCalTitle">2026 年 5 月</div>
+            <div class="sc-cal-dow">
+              <span>一</span><span>二</span><span>三</span><span>四</span>
+              <span>五</span><span>六</span><span>日</span>
+            </div>
+            <div class="sc-cal" id="scCal"></div>
+
+            <!-- 底部总计 -->
+            <div class="card-divider"></div>
+            <div class="sc-totals">
+              <div><b id="scTtSeconds">0m</b><span>阅读总时长</span></div>
+              <div><b id="scTtArticles">0</b><span>篇文章</span></div>
+              <div><b id="scTtWords">0</b><span>个生词</span></div>
+            </div>
+
+            <div class="card-footer">
+              <div class="card-source">followme · reading room</div>
+              <div class="card-meta" id="scDateStr">2026.05.26</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-style-picker" id="streakCardStylePicker">
+        <button data-style="paper"      class="cs-chip on" title="暖纸 · 经典">
+          <span class="cs-swatch" style="background:#f4ede0;border-color:#8a3324;"></span>
+          <span class="cs-name">暖纸</span>
+        </button>
+        <button data-style="cream"      class="cs-chip" title="象牙">
+          <span class="cs-swatch" style="background:#faf4e6;"></span>
+          <span class="cs-name">象牙</span>
+        </button>
+        <button data-style="manuscript" class="cs-chip" title="手稿 · 羊皮纸">
+          <span class="cs-swatch" style="background:linear-gradient(135deg,#ede0c4 0%,#dcc89f 100%);"></span>
+          <span class="cs-name">手稿</span>
+        </button>
+        <button data-style="ink"        class="cs-chip" title="深夜 · 墨色">
+          <span class="cs-swatch" style="background:#1c1611;"></span>
+          <span class="cs-name">深夜</span>
+        </button>
+        <button data-style="forest"     class="cs-chip" title="森林 · 墨绿">
+          <span class="cs-swatch" style="background:#1e2e23;"></span>
+          <span class="cs-name">森林</span>
+        </button>
+        <button data-style="magazine"   class="cs-chip" title="杂志 · 编辑">
+          <span class="cs-swatch" style="background:linear-gradient(to right,#fff 50%,#d92626 50%);border-color:#000;"></span>
+          <span class="cs-name">杂志</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ── Toast ──────────────────────────────────────── -->
 <div class="toast" id="toast"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@11/marked.min.js"></script>
 <script src="js/dict-loader.js"></script>
+<script src="js/dict-online.js"></script>
 <script src="js/vocab.js"></script>
+<script src="js/articles.js"></script>
+<script src="js/streak.js"></script>
 <script src="js/tts-client.js"></script>
 <script src="reader.js"></script>
 
@@ -295,10 +614,41 @@
   const titleEl   = $('#articleTitle');
   const kickerEl  = $('#articleKicker');
   const segsEl    = $('#segments');
+  const docBodyEl = $('#docBody');
   const gloss     = $('#gloss');
   const selBar    = $('#selBar');
   const transport = $('#transport');
   const toastEl   = $('#toast');
+
+  // ── 模式（跟读 / 文档）─────────────────────────────
+  let mode = localStorage.getItem('rc-mode') || 'segments';
+
+  function applyModeUI(m) {
+    $$('#modeSwitch button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+    if (m === 'segments') {
+      $('#emptyTitle').innerHTML = '把任何英文文章<br>变成一节<em>跟读课</em>。';
+      $('#emptySub').textContent = '粘贴一段英文（也可拖拽 .txt 进来），或贴一个外刊链接让我们替你抓取正文。';
+      paste.placeholder = '或在这里直接粘贴英文文本…';
+      $('#btnParseLabel').textContent = '解析并朗读';
+      $('#urlRow').hidden = false;
+    } else {
+      $('#emptyTitle').innerHTML = '把任何<em>中英混排</em>的文档<br>变成一篇<em>可查可读</em>的笔记。';
+      $('#emptySub').textContent = '粘贴 Markdown 或纯文本，我们保留原排版，横向铺开。划选朗读，悬浮查词。';
+      paste.placeholder = '# 标题\n\n在这里粘贴 Markdown 文档…\n\n支持 **加粗**、*斜体*、`代码`、引用、列表，以及中英混排。';
+      $('#btnParseLabel').textContent = '渲染并阅读';
+      $('#urlRow').hidden = true;
+    }
+  }
+  function setMode(m) {
+    mode = m;
+    localStorage.setItem('rc-mode', m);
+    applyModeUI(m);
+  }
+  $('#modeSwitch').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-mode]');
+    if (b) setMode(b.dataset.mode);
+  });
+  applyModeUI(mode);
 
   // ── Config ─────────────────────────────────────────
   const config = Object.assign(
@@ -317,9 +667,134 @@ Borges, who was both a librarian and blind, imagined paradise as a kind of libra
 
 The custodian switches off the reading lamps one by one, and the building exhales. In that exhale you can hear, if you listen, the accumulated whispers of every reader who ever sat there. It is, perhaps, the closest thing we have to a congregation of ghosts that is also kind.`;
 
-  // ── Parse pipeline ─────────────────────────────────
+  // ── 分发入口 ───────────────────────────────────────
+  async function doParse(text, title) {
+    if (mode === 'doc') return parseAndShowDoc(text, title);
+    return parseAndShow(text, title);
+  }
+
+  // ── Markdown 渲染（文档模式）───────────────────────
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  }
+  function wrapWordsIn(root) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(n) {
+        const p = n.parentElement;
+        if (!p) return NodeFilter.FILTER_REJECT;
+        if (p.closest('code, pre, .word, a')) return NodeFilter.FILTER_REJECT;
+        if (!/[A-Za-z]/.test(n.textContent)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    const re = /([A-Za-z][A-Za-z'’-]*)|([^A-Za-z]+)/g;
+    for (const node of nodes) {
+      const text = node.textContent;
+      const frag = document.createDocumentFragment();
+      let m;
+      while ((m = re.exec(text)) !== null) {
+        if (m[1]) {
+          const hit = window.lookupTier(m[1]);
+          if (hit) {
+            const span = document.createElement('span');
+            span.className = 'word lv-' + hit.tier;
+            span.dataset.level = hit.tier;
+            span.dataset.base  = hit.base;
+            span.dataset.pos   = hit.entry.pos;
+            span.dataset.gloss = hit.entry.gloss;
+            span.textContent = m[1];
+            frag.appendChild(span);
+          } else {
+            frag.appendChild(document.createTextNode(m[1]));
+          }
+        } else {
+          frag.appendChild(document.createTextNode(m[2]));
+        }
+      }
+      node.parentNode.replaceChild(frag, node);
+    }
+  }
+
+  async function parseAndShowDoc(text, title) {
+    if (!text.trim()) return;
+    await DictLoader.load();
+    if (player) player.stop();
+
+    const html = window.marked ? marked.parse(text) : escapeHtml(text);
+    docBodyEl.innerHTML = html;
+    wrapWordsIn(docBodyEl);
+    Reader.applyThreshold(docBodyEl, config.threshold);
+    await markSavedWords();
+
+    let inferred = title;
+    if (!inferred) {
+      const h1 = docBodyEl.querySelector('h1');
+      inferred = h1?.textContent.trim() || (text.trim().split(/\n+/)[0]?.replace(/^#+\s*/, '').slice(0, 80)) || 'Untitled doc';
+    }
+    titleEl.textContent = inferred;
+
+    const txt     = docBodyEl.textContent;
+    const enWords = (txt.match(/[A-Za-z][A-Za-z'’-]*/g) || []).length;
+    const cnChars = (txt.match(/[一-鿿]/g) || []).length;
+    const blocks  = docBodyEl.querySelectorAll('p, li, blockquote, h1, h2, h3, h4, h5, h6').length;
+
+    // 按等级统计已染色单词
+    const counts = { cet4:0, cet6:0, kaoyan:0, ielts:0, gre:0 };
+    docBodyEl.querySelectorAll('.word[data-level]').forEach(el => {
+      const lv = el.dataset.level;
+      if (counts[lv] !== undefined) counts[lv]++;
+    });
+    const flagged = Object.values(counts).reduce((a,b)=>a+b,0);
+
+    kickerEl.textContent = `Imported · just now · 文档模式 · ${enWords} 词 · ${cnChars} 汉字`;
+    $('#metaWords').textContent     = `${enWords} words`;
+    $('#metaSegs').textContent      = `${blocks} blocks`;
+    $('#metaThreshold').textContent = `threshold ≥ ${TIER_LABEL[config.threshold]}`;
+    $('#metaCounts').innerHTML = TIER_ORDER.map(t => counts[t]
+      ? `<span style="display:inline-flex;align-items:center;gap:4px;">` +
+        `<span style="width:6px;height:6px;border-radius:99px;background:${TIER_COLOR[t]};"></span>` +
+        `${counts[t]}</span>`
+      : '').filter(Boolean).join('');
+
+    // 右栏难度计数 + 左栏统计
+    TIER_ORDER.forEach(t => {
+      const el = $(`#cnt-${t}`);
+      if (el) el.textContent = counts[t] || '0';
+    });
+    $('#statTotal').textContent = enWords;
+    $('#statSegN').textContent  = blocks;
+    $('#statFlagN').textContent = flagged;
+    $('#statWords').hidden = false;
+    $('#statSegs').hidden  = false;
+    $('#railTotal').textContent = String(blocks).padStart(2, '0');
+    $('#railCur').textContent   = '01';
+
+    document.body.classList.add('doc-mode');
+    segsEl.hidden   = true;
+    docBodyEl.hidden = false;
+    empty.hidden    = true;
+    article.hidden  = false;
+    $('#btnRead').disabled = false;
+    $('#btnRead').innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> 朗读全文';
+    $('#btnClear').hidden  = false;
+    transport.classList.remove('show');
+
+    Streak?.addArticle?.();
+    window.__rcSaveArticle?.(text, inferred, 'doc', window.__rcLastSource || '');
+    window.__rcLastSource = '';
+  }
+
+  // ── Parse pipeline (跟读模式) ──────────────────────
   async function parseAndShow(text, title) {
     if (!text.trim()) return;
+    // 切回分段视图
+    document.body.classList.remove('doc-mode');
+    docBodyEl.hidden = true;
+    docBodyEl.innerHTML = '';
+    segsEl.hidden = false;
+    $('#btnRead').innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> 开始朗读';
     // 确保五档词典全部加载完毕再染色
     await DictLoader.load();
     segments = Reader.renderArticle(text);
@@ -413,6 +888,8 @@ The custodian switches off the reading lamps one by one, and the building exhale
         const mm = x => `${Math.floor(x/60)}:${String(Math.floor(x%60)).padStart(2,'0')}`;
         $('#trTime').textContent = `${mm(done)} / ${mm(total)}`;
         syncPlayBtn();
+        // 打卡：t==1 表示当前段刚念完
+        if (t === 1) Streak.addSegment?.();
       },
       onSegmentChange: (idx) => {
         $('#trPos').textContent = `${String(idx+1).padStart(2,'0')}/${String(segments.length).padStart(2,'0')}`;
@@ -447,22 +924,52 @@ The custodian switches off the reading lamps one by one, and the building exhale
         else player.replay();
       } else if (act === 'next') {
         player.next();
+      } else if (act === 'share' && segIdx >= 0) {
+        openShareCard(segments[segIdx].text);
       }
     });
+
+    // 打卡：解析了一篇文章
+    Streak.addArticle?.();
+    window.__rcSaveArticle?.(text, inferred, 'segments', window.__rcLastSource || '');
+    window.__rcLastSource = '';
   }
 
   // ── Sample / clear ─────────────────────────────────
+  const SAMPLE_DOC = `# The Library at Night · 夜晚的图书馆
+
+> "A library is an idea of order, an act of faith against the night." — *Alberto Manguel*
+
+There is a peculiar **magic** to a library after the last visitor has gone. The fluorescent lights *hum* overhead, a low drone that no one notices in daylight. 一种特别的安静开始浮现。
+
+\`Borges\`，既是图书管理员，又是盲人，他把天堂想象成一座图书馆。He understood that books are not merely **repositories** of information, but *sanctuaries* of attention.
+
+## 几点思考
+
+- 阅读是一种 \`reverence\`
+- 图书馆是 *order* 与 *night* 的对峙
+- A reader's solitude is itself a kind of **conversation**
+
+可以划选任意一句话，让 Follow Me 替你朗读。也可以悬浮在任意带颜色的英文词上看释义。`;
+
   function loadSample() {
-    paste.value = SAMPLE_TEXT;
-    $('#btnParse').disabled = false;
-    parseAndShow(SAMPLE_TEXT, SAMPLE_TITLE);
-    setTimeout(() => player.play(), 60);
+    if (mode === 'doc') {
+      paste.value = SAMPLE_DOC;
+      $('#btnParse').disabled = false;
+      doParse(SAMPLE_DOC);
+    } else {
+      paste.value = SAMPLE_TEXT;
+      $('#btnParse').disabled = false;
+      doParse(SAMPLE_TEXT, SAMPLE_TITLE);
+      setTimeout(() => player && player.play(), 60);
+    }
   }
   $('#btnSample').addEventListener('click', loadSample);
   $('#btnLoadSample2').addEventListener('click', loadSample);
 
   $('#btnClear').addEventListener('click', () => {
     if (player) player.stop();
+    stopDocReadAll();
     paste.value = '';
     article.hidden = true;
     empty.hidden   = false;
@@ -471,6 +978,10 @@ The custodian switches off the reading lamps one by one, and the building exhale
     $('#btnRead').disabled = true;
     $('#btnClear').hidden  = true;
     transport.classList.remove('show');
+    docBodyEl.innerHTML = '';
+    docBodyEl.hidden = true;
+    segsEl.hidden = false;
+    document.body.classList.remove('doc-mode');
     TIER_ORDER.forEach(t => {
       const el = $(`#cnt-${t}`);
       if (el) el.textContent = '—';
@@ -483,16 +994,49 @@ The custodian switches off the reading lamps one by one, and the building exhale
   paste.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
       e.preventDefault();
-      if (paste.value.trim()) parseAndShow(paste.value);
+      if (paste.value.trim()) doParse(paste.value);
     }
   });
   $('#btnParse').addEventListener('click', () => {
-    if (paste.value.trim()) {
-      parseAndShow(paste.value);
-      setTimeout(() => player.play(), 60);
+    if (!paste.value.trim()) return;
+    doParse(paste.value);
+    if (mode === 'segments') setTimeout(() => player && player.play(), 60);
+  });
+  $('#btnRead').addEventListener('click', () => {
+    if (mode === 'doc') {
+      if (docReadAbort) stopDocReadAll(); else docReadAll();
+    } else if (player) {
+      player.play();
     }
   });
-  $('#btnRead').addEventListener('click', () => { if (player) player.play(); });
+
+  // ── 文档模式：朗读全文（按段落顺序） ───────────────
+  let docReadAbort = null;
+  async function docReadAll() {
+    if (docReadAbort) return;
+    docReadAbort = { stopped: false };
+    $('#btnRead').innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1"/></svg> 停止';
+    const blocks = Array.from(docBodyEl.querySelectorAll('p, li, blockquote, h1, h2, h3, h4, h5, h6'));
+    for (const b of blocks) {
+      if (docReadAbort.stopped) break;
+      const text = b.textContent.trim();
+      if (!text) continue;
+      b.classList.add('is-active');
+      b.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+      try { if (window.TTSClient) await TTSClient.speak(text, { rate: config.rate, voice: config.voiceURI || undefined }); }
+      catch {}
+      b.classList.remove('is-active');
+    }
+    stopDocReadAll();
+  }
+  function stopDocReadAll() {
+    if (!docReadAbort) return;
+    docReadAbort.stopped = true;
+    docReadAbort = null;
+    if (window.TTSClient) TTSClient.stop();
+    docBodyEl.querySelectorAll('.is-active').forEach(el => el.classList.remove('is-active'));
+    $('#btnRead').innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> 朗读全文';
+  }
 
   // ── URL fetch ─────────────────────────────────────────
   async function fetchFromUrl() {
@@ -513,8 +1057,9 @@ The custodian switches off the reading lamps one by one, and the building exhale
       paste.value = data.content;
       $('#btnParse').disabled = false;
       toast(`抓取成功 · ${data.content.length} 字符`);
-      parseAndShow(data.content, data.title || undefined);
-      setTimeout(() => player?.play(), 60);
+      window.__rcLastSource = url;       // 抓取来源带入下次保存
+      doParse(data.content, data.title || undefined);
+      if (mode === 'segments') setTimeout(() => player?.play(), 60);
     } catch (err) {
       toast('抓取失败：' + err.message);
     } finally {
@@ -543,25 +1088,27 @@ The custodian switches off the reading lamps one by one, and the building exhale
     e.preventDefault();
     document.body.style.outline = '';
     const f = e.dataTransfer.files[0];
-    if (!f.type.startsWith('text') && !f.name.endsWith('.txt')) {
-      toast('只支持纯文本文件'); return;
+    if (!f.type.startsWith('text') && !f.name.endsWith('.txt') && !f.name.endsWith('.md')) {
+      toast('只支持纯文本 / Markdown 文件'); return;
     }
+    // .md 拖入自动切到文档模式
+    if (f.name.endsWith('.md') && mode !== 'doc') setMode('doc');
     const text = await f.text();
-    parseAndShow(text, f.name.replace(/\.[^.]+$/, ''));
-    setTimeout(() => player?.play(), 60);
+    doParse(text, f.name.replace(/\.[^.]+$/, ''));
+    if (mode === 'segments') setTimeout(() => player?.play(), 60);
   });
 
   // ── Gloss popover ───────────────────────────────────
   let hoverTimer = null;
   let glossPinned = false;          // 鼠标移到 popover 上时不消失
   let currentWord = null;           // 当前 popover 关联的 .word 元素
-  segsEl.addEventListener('mouseover', (e) => {
+  article.addEventListener('mouseover', (e) => {
     const w = e.target.closest('.word[data-level]');
     if (!w || w.classList.contains('below-threshold')) return;
     clearTimeout(hoverTimer);
     hoverTimer = setTimeout(() => showGloss(w), 80);
   });
-  segsEl.addEventListener('mouseout', (e) => {
+  article.addEventListener('mouseout', (e) => {
     if (!e.target.closest('.word')) return;
     clearTimeout(hoverTimer);
     // 延迟关闭，给鼠标移到 popover 上的时间
@@ -570,25 +1117,168 @@ The custodian switches off the reading lamps one by one, and the building exhale
   gloss.addEventListener('mouseenter', () => { glossPinned = true; clearTimeout(hoverTimer); });
   gloss.addEventListener('mouseleave', () => { glossPinned = false; gloss.classList.remove('show'); });
 
+  // 上一次发起的详细查询 token，避免快速跨词时旧请求覆盖新弹窗
+  let glossLookupToken = 0;
+
   async function showGloss(w) {
     currentWord = w;
-    const r = w.getBoundingClientRect();
-    const lvl = w.dataset.level;
-    $('#glossWord').textContent = w.dataset.base || w.textContent;
-    $('#glossPos').textContent  = w.dataset.pos || '';
-    $('#glossLevel').textContent = TIER_LABEL[lvl];
+    const lvl  = w.dataset.level;
+    const base = w.dataset.base || w.textContent;
+
+    // ── 1. 立即填充本地（ECDICT）的快速信息 ──
+    $('#glossWord').textContent  = base;
+    $('#glossPos').textContent   = w.dataset.pos || '';
+    $('#glossLevel').textContent = TIER_LABEL[lvl] || '';
     $('#glossText').textContent  = w.dataset.gloss || '';
     const badge = $('#glossBadge');
-    badge.style.color = TIER_COLOR[lvl];
-    badge.querySelector('.dot').style.background = TIER_COLOR[lvl];
-    // 收藏按钮状态
-    const base = w.dataset.base;
-    const saved = await Vocab.has(base);
-    updateGlossSaveBtn(saved);
-    gloss.style.left = (r.left + r.width / 2) + 'px';
-    gloss.style.top  = r.top + 'px';
+    if (lvl) {
+      badge.hidden = false;
+      badge.style.color = TIER_COLOR[lvl];
+      badge.querySelector('.dot').style.background = TIER_COLOR[lvl];
+    } else {
+      badge.hidden = true;
+    }
+    $('#glossPhonetic').hidden  = true;
+    $('#glossAudioUS').hidden   = true;
+    $('#glossAudioUK').hidden   = true;
+    $('#glossDetail').hidden    = true;
+    $('#glossMeanings').innerHTML = '';
+    $('#glossLoading').hidden   = false;
+
+    // 已收藏状态
+    if (window.Vocab) {
+      const saved = await Vocab.has(base);
+      updateGlossSaveBtn(saved);
+    }
+
+    // 定位（先放大致位置，加载完后再修正）
+    positionGloss(w);
     gloss.classList.add('show');
+
+    // ── 2. 异步加载详细释义 ──
+    const token = ++glossLookupToken;
+    if (window.OnlineDict) {
+      try {
+        const data = await OnlineDict.lookup(base);
+        if (token !== glossLookupToken) return;       // 已切换到别的词
+        renderGlossDetail(data);
+      } catch {
+        if (token !== glossLookupToken) return;
+        $('#glossLoading').hidden = true;
+      } finally {
+        positionGloss(w);                              // 内容变高重新定位
+      }
+    } else {
+      $('#glossLoading').hidden = true;
+    }
   }
+
+  function positionGloss(w) {
+    if (!w) return;
+    const r  = w.getBoundingClientRect();
+    const gr = gloss.getBoundingClientRect();
+    let left = r.left + r.width / 2;
+    let top  = r.top;
+    // 顶部够位放在上方（默认 translateY -100% - 12px），不够位放在下方
+    if (r.top < gr.height + 24) {
+      gloss.classList.add('below');
+      top = r.bottom + 12;
+    } else {
+      gloss.classList.remove('below');
+    }
+    // 左右防溢出
+    const halfW = gr.width / 2;
+    const pad = 12;
+    if (left - halfW < pad)              left = halfW + pad;
+    if (left + halfW > innerWidth - pad) left = innerWidth - halfW - pad;
+    gloss.style.left = left + 'px';
+    gloss.style.top  = top + 'px';
+  }
+
+  function renderGlossDetail(data) {
+    $('#glossLoading').hidden = true;
+    if (!data || data.notFound) return;
+
+    if (data.phonetic) {
+      $('#glossPhonetic').textContent = data.phonetic;
+      $('#glossPhonetic').hidden = false;
+    }
+    if (data.audioUS) {
+      $('#glossAudioUS').hidden = false;
+      $('#glossAudioUS').dataset.url = data.audioUS;
+    }
+    if (data.audioUK) {
+      $('#glossAudioUK').hidden = false;
+      $('#glossAudioUK').dataset.url = data.audioUK;
+    }
+
+    const meanings = data.meanings || [];
+    if (!meanings.length) return;
+
+    const html = meanings.map(m => {
+      const defs = (m.defs || []).map((d, i) => `
+        <li class="gd-def">
+          <div class="gd-def-text">${escapeHtmlSafe(d.def)}</div>
+          ${d.ex ? `<div class="gd-ex">
+            <button class="gd-ex-speak" data-ex="${encodeURIComponent(d.ex)}" title="朗读例句">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            </button>
+            <span>"${escapeHtmlSafe(d.ex)}"</span>
+          </div>` : ''}
+          ${(d.syn && d.syn.length) ? `<div class="gd-syn">
+            ${d.syn.slice(0,5).map(s => `<span>${escapeHtmlSafe(s)}</span>`).join('')}
+          </div>` : ''}
+        </li>
+      `).join('');
+      return `
+        <div class="gd-block">
+          <div class="gd-pos">${escapeHtmlSafe(m.pos)}</div>
+          <ol class="gd-defs">${defs}</ol>
+        </div>
+      `;
+    }).join('');
+
+    $('#glossMeanings').innerHTML = html;
+    $('#glossDetail').hidden = false;
+  }
+
+  function escapeHtmlSafe(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c =>
+      ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  }
+
+  // 发音按钮
+  function bindAudio(btnId) {
+    $(`#${btnId}`).addEventListener('click', (e) => {
+      e.stopPropagation();
+      const url = $(`#${btnId}`).dataset.url;
+      if (!url) return;
+      try { OnlineDict.playAudio(url).catch(() => {}); } catch {}
+    });
+  }
+  bindAudio('glossAudioUS');
+  bindAudio('glossAudioUK');
+
+  // 朗读按钮（沿用 TTSClient）
+  $('#glossSpeak').addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!currentWord) return;
+    const base = currentWord.dataset.base || currentWord.textContent;
+    if (window.TTSClient) TTSClient.speak(base).catch(() => {});
+  });
+
+  // 例句朗读（事件委托）
+  $('#glossMeanings').addEventListener('click', (e) => {
+    const btn = e.target.closest('.gd-ex-speak');
+    if (!btn) return;
+    e.stopPropagation();
+    const ex = decodeURIComponent(btn.dataset.ex || '');
+    if (!ex || !window.TTSClient) return;
+    btn.classList.add('is-playing');
+    TTSClient.speak(ex).catch(() => {}).finally(() => {
+      btn.classList.remove('is-playing');
+    });
+  });
 
   function updateGlossSaveBtn(saved) {
     const btn = $('#glossSave');
@@ -605,7 +1295,7 @@ The custodian switches off the reading lamps one by one, and the building exhale
     if (saved) {
       await Vocab.remove(base);
       // 移除文章里所有该词的 .saved 标记
-      segsEl.querySelectorAll(`.word[data-base="${CSS.escape(base)}"]`).forEach(el => el.classList.remove('saved'));
+      article.querySelectorAll(`.word[data-base="${CSS.escape(base)}"]`).forEach(el => el.classList.remove('saved'));
       updateGlossSaveBtn(false);
       toast('已从生词本移除');
     } else {
@@ -619,9 +1309,10 @@ The custodian switches off the reading lamps one by one, and the building exhale
         level: w.dataset.level, pos: w.dataset.pos, gloss: w.dataset.gloss,
         context, articleTitle,
       });
-      segsEl.querySelectorAll(`.word[data-base="${CSS.escape(base)}"]`).forEach(el => el.classList.add('saved'));
+      article.querySelectorAll(`.word[data-base="${CSS.escape(base)}"]`).forEach(el => el.classList.add('saved'));
       updateGlossSaveBtn(true);
       toast('已加入生词本');
+      Streak.addWord?.();    // 打卡：新加一个生词
     }
     updateVocabCount();
   });
@@ -630,7 +1321,7 @@ The custodian switches off the reading lamps one by one, and the building exhale
   async function markSavedWords() {
     const all = await Vocab.getAll();
     const set = new Set(all.map(w => w.base));
-    segsEl.querySelectorAll('.word[data-base]').forEach(el => {
+    article.querySelectorAll('.word[data-base]').forEach(el => {
       if (set.has(el.dataset.base)) el.classList.add('saved');
     });
   }
@@ -761,8 +1452,9 @@ The custodian switches off the reading lamps one by one, and the building exhale
     b.classList.add('on');
     config.threshold = b.dataset.th;
     saveConfig();
-    if (segments.length) {
-      Reader.applyThreshold(segsEl, config.threshold);
+    // 同时作用于跟读视图和文档视图（任一存在词都生效）
+    if (article && !article.hidden) {
+      Reader.applyThreshold(article, config.threshold);
       $('#metaThreshold').textContent = `threshold ≥ ${TIER_LABEL[config.threshold]}`;
     }
   });
@@ -795,6 +1487,142 @@ The custodian switches off the reading lamps one by one, and the building exhale
     $('#vocabModalCount').textContent = n;
   }
   Vocab.init().then(updateVocabCount).catch(() => {});
+
+  // ── 文章库 ────────────────────────────────────────────
+  const articlesModal = $('#articlesModal');
+  async function updateArticlesCount() {
+    if (!window.Articles) return;
+    const n = await Articles.count();
+    $('#articlesCount').textContent = n;
+    $('#articlesModalCount').textContent = n;
+  }
+  Articles?.init().then(updateArticlesCount).catch(() => {});
+
+  function fmtAgo(ts) {
+    if (!ts) return '';
+    const d = (Date.now() - ts) / 1000;
+    if (d < 60)        return '刚刚';
+    if (d < 3600)      return `${Math.floor(d/60)} 分钟前`;
+    if (d < 86400)     return `${Math.floor(d/3600)} 小时前`;
+    if (d < 86400*7)   return `${Math.floor(d/86400)} 天前`;
+    return new Date(ts).toLocaleDateString('zh-CN');
+  }
+  function snippet(text, n = 96) {
+    const t = text.replace(/^#+\s*/gm, '').replace(/\s+/g, ' ').trim();
+    return t.length > n ? t.slice(0, n) + '…' : t;
+  }
+
+  async function openArticles() {
+    const all = await Articles.getAll();
+    const listEl = $('#articlesList');
+    listEl.innerHTML = '';
+    $('#articlesEmpty').hidden = all.length > 0;
+    all.forEach(a => {
+      const item = document.createElement('div');
+      item.className = 'article-item';
+      item.dataset.id = a.id;
+      item.innerHTML = `
+        <div class="article-head-row">
+          <span class="article-mode-tag mode-${a.mode}">${a.mode === 'doc' ? '文档' : '跟读'}</span>
+          <span class="article-title-row">${escapeHtmlSafe(a.title)}</span>
+          <span class="article-spacer"></span>
+          <button class="article-act" data-act="open" data-id="${a.id}" title="加载">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h13M12 5l7 7-7 7"/></svg>
+          </button>
+          <button class="article-act" data-act="del" data-id="${a.id}" title="删除">✕</button>
+        </div>
+        <div class="article-snippet">${escapeHtmlSafe(snippet(a.text))}</div>
+        <div class="article-meta-row">
+          <span>${a.wordCount || 0} 词</span>
+          ${a.cnCharCount ? `<span class="dot"></span><span>${a.cnCharCount} 汉字</span>` : ''}
+          <span class="dot"></span><span>读过 ${a.readCount || 1} 次</span>
+          <span class="dot"></span><span>${fmtAgo(a.lastReadAt)}</span>
+          ${a.source ? `<span class="dot"></span><a class="article-src" href="${escapeHtmlSafe(a.source)}" target="_blank" rel="noopener">来源</a>` : ''}
+        </div>
+      `;
+      listEl.appendChild(item);
+    });
+    articlesModal.hidden = false;
+    requestAnimationFrame(() => articlesModal.classList.add('show'));
+  }
+  function closeArticles() {
+    articlesModal.classList.remove('show');
+    setTimeout(() => { articlesModal.hidden = true; }, 180);
+  }
+  $('#btnArticles').addEventListener('click', openArticles);
+  $('#btnArticlesClose').addEventListener('click', closeArticles);
+  articlesModal.addEventListener('click', (e) => { if (e.target === articlesModal) closeArticles(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !articlesModal.hidden) closeArticles();
+  });
+
+  // 列表点击：加载 / 删除
+  $('#articlesList').addEventListener('click', async (e) => {
+    const btn = e.target.closest('.article-act');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    const act = btn.dataset.act;
+    if (act === 'del') {
+      await Articles.remove(id);
+      await updateArticlesCount();
+      openArticles();
+    } else if (act === 'open') {
+      const a = await Articles.get(id);
+      if (!a) return;
+      closeArticles();
+      // 还原模式
+      setMode(a.mode || 'segments');
+      paste.value = a.text;
+      $('#btnParse').disabled = false;
+      // 直接渲染（再次访问会更新 lastReadAt）
+      if (a.mode === 'doc') await parseAndShowDoc(a.text, a.title);
+      else                  await parseAndShow(a.text, a.title);
+      toast(`已恢复 · ${a.title}`);
+    }
+  });
+
+  // 清空
+  $('#btnArticlesClear').addEventListener('click', async () => {
+    if (!confirm('确定要清空文章库？这个操作不可撤销。')) return;
+    await Articles.clear();
+    await updateArticlesCount();
+    openArticles();
+    toast('文章库已清空');
+  });
+
+  // 导出
+  $('#btnArticlesExport').addEventListener('click', async () => {
+    const json = await Articles.exportJSON();
+    const blob = new Blob([json], { type: 'application/json' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    const dt   = new Date().toISOString().slice(0,10);
+    a.href = url; a.download = `follow-me-articles-${dt}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+    toast('已导出');
+  });
+
+  // 导入
+  $('#articlesImportInput').addEventListener('change', async (e) => {
+    const f = e.target.files?.[0]; if (!f) return;
+    try {
+      const text = await f.text();
+      const n = await Articles.importJSON(text);
+      await updateArticlesCount();
+      openArticles();
+      toast(`已导入 ${n} 篇文章`);
+    } catch (err) {
+      toast('导入失败：' + err.message);
+    } finally { e.target.value = ''; }
+  });
+
+  // 暴露给 parseAndShow / parseAndShowDoc 调用的保存函数
+  window.__rcSaveArticle = async function(text, title, articleMode, source) {
+    if (!window.Articles) return;
+    await Articles.save({ text, title, mode: articleMode, source: source || '' });
+    updateArticlesCount();
+  };
 
   async function openVocab() {
     const all = await Vocab.getAll();
@@ -846,7 +1674,7 @@ The custodian switches off the reading lamps one by one, and the building exhale
     const base = b.dataset.base;
     await Vocab.remove(base);
     // 同步更新文章 DOM
-    segsEl.querySelectorAll(`.word[data-base="${CSS.escape(base)}"]`).forEach(el => el.classList.remove('saved'));
+    article.querySelectorAll(`.word[data-base="${CSS.escape(base)}"]`).forEach(el => el.classList.remove('saved'));
     if (currentWord && currentWord.dataset.base === base) updateGlossSaveBtn(false);
     await updateVocabCount();
     openVocab();   // 重新渲染列表
@@ -856,7 +1684,7 @@ The custodian switches off the reading lamps one by one, and the building exhale
   $('#btnVocabClear').addEventListener('click', async () => {
     if (!confirm('确定要清空整个生词本？这个操作不可撤销。')) return;
     await Vocab.clear();
-    segsEl.querySelectorAll('.word.saved').forEach(el => el.classList.remove('saved'));
+    article.querySelectorAll('.word.saved').forEach(el => el.classList.remove('saved'));
     if (currentWord) updateGlossSaveBtn(false);
     await updateVocabCount();
     openVocab();
@@ -892,6 +1720,389 @@ The custodian switches off the reading lamps one by one, and the building exhale
       toast('导入失败：' + err.message);
     } finally {
       e.target.value = '';
+    }
+  });
+
+  // ── 打卡 / 阅读习惯 ─────────────────────────────────
+  const streakBadge   = $('#streakBadge');
+  const streakModal   = $('#streakModal');
+
+  async function refreshStreakBadge() {
+    const today = await Streak.getToday();
+    const ds    = await Streak.getDisplayStreak();
+    $('#streakDays').textContent = ds.current;
+    const checked = today.checked;
+    streakBadge.classList.toggle('is-checked', checked);
+    if (checked) {
+      $('#streakSub').textContent = '今日已打卡';
+    } else {
+      const mins  = Math.floor(today.seconds / 60);
+      const need  = Math.ceil(Streak.THRESH.seconds / 60);
+      $('#streakSub').textContent = `今日 ${mins} / ${need} 分`;
+    }
+  }
+
+  function fmtHM(secs) {
+    const h = Math.floor(secs / 3600);
+    const m = Math.floor((secs % 3600) / 60);
+    return h ? `${h}h ${m}m` : `${m}m`;
+  }
+
+  // ── 月历状态 ─────────────────────────────────────────
+  // calCursor 指向当前查看的月份的第 1 天（Date 对象）
+  let calCursor = new Date();
+  calCursor.setDate(1);
+
+  function clampCursor() {
+    // 限制：仅允许浏览 [today-12月, today+12月] 范围内
+    const today = new Date();
+    const minD = new Date(today.getFullYear(), today.getMonth() - 12, 1);
+    const maxD = new Date(today.getFullYear(), today.getMonth() + 12, 1);
+    if (calCursor < minD) calCursor = minD;
+    if (calCursor > maxD) calCursor = maxD;
+    // 更新左右按钮可用性
+    const prevD = new Date(calCursor.getFullYear(), calCursor.getMonth() - 1, 1);
+    const nextD = new Date(calCursor.getFullYear(), calCursor.getMonth() + 1, 1);
+    $('#calPrev').disabled = (prevD < minD);
+    $('#calNext').disabled = (nextD > maxD);
+  }
+
+  async function renderCalendar() {
+    clampCursor();
+    const year  = calCursor.getFullYear();
+    const month = calCursor.getMonth();              // 0..11
+    $('#calTitle').textContent = `${year} 年 ${month + 1} 月`;
+
+    // 拉取当月所有天数据
+    const lastDate = new Date(year, month + 1, 0).getDate();
+    const monthDays = [];
+    for (let d = 1; d <= lastDate; d++) {
+      const key = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      monthDays.push(key);
+    }
+    // 用 getLastNDays 拉数据有点浪费，但已有现成 API；这里直接逐日 cache miss 会很慢
+    // 简化做法：拉 ±180 天的数据然后过滤
+    const all = await Streak.getLastNDays(380);
+    const byDate = {};
+    all.forEach(r => { byDate[r.date] = r; });
+
+    // 计算首日是周几（按"周一开头"：周一=0，周日=6）
+    const firstDow = (new Date(year, month, 1).getDay() + 6) % 7;
+    const todayKey = Streak.todayStr();
+
+    const cal = $('#streakCal');
+    cal.innerHTML = '';
+
+    // 前面补空格子
+    for (let i = 0; i < firstDow; i++) {
+      const empty = document.createElement('div');
+      empty.className = 'cal-cell is-empty';
+      cal.appendChild(empty);
+    }
+
+    // 当月每一天
+    for (const key of monthDays) {
+      const data = byDate[key];
+      const seconds = data?.seconds || 0;
+      const level = seconds >= 900 ? 4
+                  : seconds >= 600 ? 3
+                  : seconds >= 300 ? 2
+                  : seconds >  0   ? 1 : 0;
+      const cell = document.createElement('div');
+      cell.className = `cal-cell hl-${level}`;
+      const dayNum = parseInt(key.split('-')[2], 10);
+      cell.innerHTML = `<span class="cal-day">${dayNum}</span>`;
+      if (key === todayKey) cell.classList.add('is-today');
+      if (key > todayKey)   cell.classList.add('is-future');
+      if (data?.checked)    cell.classList.add('is-checked');
+      const mins = Math.floor(seconds / 60);
+      cell.title = `${key} · ${mins} 分钟${data?.checked ? ' · ✓ 已打卡' : ''}`;
+      cal.appendChild(cell);
+    }
+  }
+
+  $('#calPrev').addEventListener('click', () => {
+    calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() - 1, 1);
+    renderCalendar();
+  });
+  $('#calNext').addEventListener('click', () => {
+    calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + 1, 1);
+    renderCalendar();
+  });
+
+  async function openStreakModal() {
+    const meta    = Streak.getMeta();
+    const today   = await Streak.getToday();
+    const ds      = await Streak.getDisplayStreak();
+    $('#ssCurrent').textContent  = ds.current;
+    $('#ssLongest').textContent  = meta.longest;
+    $('#ssTodayMin').textContent = Math.floor(today.seconds / 60);
+    $('#ttSeconds').textContent  = fmtHM(meta.totals.seconds);
+    $('#ttArticles').textContent = meta.totals.articles;
+    $('#ttSegments').textContent = meta.totals.segments;
+    $('#ttWords').textContent    = meta.totals.words;
+
+    // 每次打开重置到当月
+    calCursor = new Date();
+    calCursor.setDate(1);
+    await renderCalendar();
+
+    streakModal.hidden = false;
+    requestAnimationFrame(() => streakModal.classList.add('show'));
+  }
+  function closeStreakModal() {
+    streakModal.classList.remove('show');
+    setTimeout(() => { streakModal.hidden = true; }, 180);
+  }
+  streakBadge.addEventListener('click', openStreakModal);
+  $('#btnStreakClose').addEventListener('click', closeStreakModal);
+  streakModal.addEventListener('click', (e) => { if (e.target === streakModal) closeStreakModal(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !streakModal.hidden) closeStreakModal();
+  });
+
+  // ── 阅读日历分享卡片 ────────────────────────────────
+  const streakCardModal = $('#streakCardModal');
+  const streakCard      = $('#streakCard');
+
+  async function fillStreakCard() {
+    const meta  = Streak.getMeta();
+    const today = await Streak.getToday();
+    const ds    = await Streak.getDisplayStreak();
+    $('#scCurrent').textContent  = ds.current;
+    $('#scLongest').textContent  = meta.longest;
+    $('#scTodayMin').textContent = Math.floor(today.seconds / 60);
+    $('#scTtSeconds').textContent  = fmtHM(meta.totals.seconds);
+    $('#scTtArticles').textContent = meta.totals.articles;
+    $('#scTtWords').textContent    = meta.totals.words;
+
+    // 卡片永远展示当月
+    const cur = new Date();
+    const year = cur.getFullYear();
+    const month = cur.getMonth();
+    $('#scCalTitle').textContent = `${year} 年 ${month + 1} 月`;
+    const dt = new Date();
+    $('#scDateStr').textContent = `${dt.getFullYear()}.${String(dt.getMonth()+1).padStart(2,'0')}.${String(dt.getDate()).padStart(2,'0')}`;
+
+    // 当月格子
+    const lastDate = new Date(year, month + 1, 0).getDate();
+    const monthDays = [];
+    for (let d = 1; d <= lastDate; d++) {
+      monthDays.push(`${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`);
+    }
+    const all = await Streak.getLastNDays(60);
+    const byDate = {};
+    all.forEach(r => byDate[r.date] = r);
+
+    const firstDow = (new Date(year, month, 1).getDay() + 6) % 7;
+    const todayKey = Streak.todayStr();
+    const cal = $('#scCal');
+    cal.innerHTML = '';
+    for (let i = 0; i < firstDow; i++) {
+      const e = document.createElement('div'); e.className = 'sc-cell is-empty'; cal.appendChild(e);
+    }
+    for (const key of monthDays) {
+      const data = byDate[key];
+      const seconds = data?.seconds || 0;
+      const level = seconds >= 900 ? 4
+                  : seconds >= 600 ? 3
+                  : seconds >= 300 ? 2
+                  : seconds >  0   ? 1 : 0;
+      const cell = document.createElement('div');
+      cell.className = `sc-cell hl-${level}`;
+      cell.innerHTML = `<span>${parseInt(key.split('-')[2],10)}</span>`;
+      if (key === todayKey) cell.classList.add('is-today');
+      if (key > todayKey)   cell.classList.add('is-future');
+      if (data?.checked)    cell.classList.add('is-checked');
+      cal.appendChild(cell);
+    }
+  }
+
+  async function openStreakCardModal() {
+    await fillStreakCard();
+    streakCardModal.hidden = false;
+    requestAnimationFrame(() => streakCardModal.classList.add('show'));
+  }
+  function closeStreakCardModal() {
+    streakCardModal.classList.remove('show');
+    setTimeout(() => { streakCardModal.hidden = true; }, 180);
+  }
+
+  $('#btnStreakShare').addEventListener('click', openStreakCardModal);
+  $('#btnStreakCardClose').addEventListener('click', closeStreakCardModal);
+  streakCardModal.addEventListener('click', (e) => {
+    if (e.target === streakCardModal) closeStreakCardModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !streakCardModal.hidden) closeStreakCardModal();
+  });
+
+  // 切换风格
+  $('#streakCardStylePicker').addEventListener('click', (e) => {
+    const b = e.target.closest('.cs-chip'); if (!b) return;
+    $$('#streakCardStylePicker .cs-chip').forEach(x => x.classList.toggle('on', x === b));
+    streakCard.dataset.cardStyle = b.dataset.style;
+  });
+
+  // 下载 PNG —— 与朗读卡片同样的高清流程
+  $('#btnStreakCardDownload').addEventListener('click', async () => {
+    if (typeof html2canvas !== 'function') {
+      toast('截图库未加载完成，请稍后重试'); return;
+    }
+    const btn = $('#btnStreakCardDownload');
+    btn.disabled = true;
+    btn.style.opacity = '0.5';
+    try {
+      // 关键：临时把卡片放大到 1:1（去掉 scale），html2canvas 按真实 1080×1440 截
+      const origTransform = streakCard.style.transform;
+      streakCard.style.transform = 'scale(1)';
+      streakCard.style.position  = 'fixed';
+      streakCard.style.top       = '-9999px';
+      streakCard.style.left      = '0';
+
+      const canvas = await html2canvas(streakCard, {
+        width: 1080, height: 1440,
+        scale: 2,                          // 2x retina
+        backgroundColor: null,
+        useCORS: true,
+        logging: false,
+      });
+
+      // 还原
+      streakCard.style.transform = origTransform;
+      streakCard.style.position  = '';
+      streakCard.style.top       = '';
+      streakCard.style.left      = '';
+
+      const blob = await new Promise(r => canvas.toBlob(r, 'image/png', 0.95));
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement('a');
+      a.href = url; a.download = `follow-me-streak-${Streak.todayStr()}.png`;
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+      toast('已下载');
+    } catch (err) {
+      console.error(err);
+      toast('下载失败：' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.style.opacity = '';
+    }
+  });
+
+  // 当达成打卡时弹 toast + 更新徽章
+  window.addEventListener('streak:checked', () => {
+    refreshStreakBadge();
+    toast('🔥 今日打卡完成！');
+  });
+
+  // 数据采集：每 5 秒检查一次播放状态，累加听读秒数
+  Streak.init().then(refreshStreakBadge);
+  setInterval(() => {
+    // 跟读模式：player 在播 / 文档模式：TTSClient 正在朗读全文或所选
+    const playing = (player?.isPlaying()) || (window.TTSClient?.isPlaying?.()) || !!docReadAbort;
+    if (playing) Streak.addSeconds(5);
+  }, 5000);
+
+  // 主题切换（亮 / 暗）──────────────────────────────
+  const ICON_MOON = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+  const ICON_SUN  = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`;
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    $('#themeIcon').innerHTML  = theme === 'dark' ? ICON_SUN : ICON_MOON;
+    $('#themeLabel').textContent = theme === 'dark' ? '亮色模式' : '深色模式';
+  }
+  function getInitialTheme() {
+    const saved = localStorage.getItem('rc-theme');
+    if (saved === 'light' || saved === 'dark') return saved;
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  applyTheme(getInitialTheme());
+  $('#btnTheme').addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    localStorage.setItem('rc-theme', next);
+  });
+
+  // ── 朗读卡片分享 ──────────────────────────────────────
+  const cardModal = $('#cardModal');
+  const shareCard = $('#shareCard');
+
+  function openShareCard(text) {
+    // 文本字体大小自适应
+    const cardText = $('#cardText');
+    cardText.classList.remove('is-long', 'is-xlong');
+    if (text.length > 220) cardText.classList.add('is-xlong');
+    else if (text.length > 140) cardText.classList.add('is-long');
+    cardText.textContent = text;
+    // 来源
+    const t = titleEl.textContent.trim();
+    $('#cardSource').textContent = t && t !== 'Untitled passage' ? `— ${t}` : '';
+    // 显示模态
+    cardModal.hidden = false;
+    requestAnimationFrame(() => cardModal.classList.add('show'));
+  }
+  function closeShareCard() {
+    cardModal.classList.remove('show');
+    setTimeout(() => { cardModal.hidden = true; }, 180);
+  }
+  $('#btnCardClose').addEventListener('click', closeShareCard);
+  cardModal.addEventListener('click', (e) => { if (e.target === cardModal) closeShareCard(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !cardModal.hidden) closeShareCard();
+  });
+
+  // 切换卡片风格（picker 色板）
+  $('#cardStylePicker').addEventListener('click', (e) => {
+    const b = e.target.closest('.cs-chip');
+    if (!b) return;
+    $$('#cardStylePicker .cs-chip').forEach(x => x.classList.toggle('on', x === b));
+    shareCard.dataset.cardStyle = b.dataset.style;
+  });
+
+  // 下载 PNG
+  $('#btnCardDownload').addEventListener('click', async () => {
+    if (typeof html2canvas === 'undefined') { toast('html2canvas 未加载'); return; }
+    const btn = $('#btnCardDownload');
+    btn.disabled = true;
+    btn.style.opacity = '0.5';
+    try {
+      // 临时把卡片放大到 1:1（去掉 scale），html2canvas 按真实尺寸截
+      const origTransform = shareCard.style.transform;
+      shareCard.style.transform = 'scale(1)';
+      shareCard.style.position = 'fixed';
+      shareCard.style.top = '-9999px';
+      shareCard.style.left = '0';
+
+      const canvas = await html2canvas(shareCard, {
+        width: 1080, height: 1440,
+        scale: 2,                          // 2x retina
+        backgroundColor: null,
+        useCORS: true,
+        logging: false,
+      });
+
+      // 还原
+      shareCard.style.transform = origTransform;
+      shareCard.style.position = '';
+      shareCard.style.top = '';
+      shareCard.style.left = '';
+
+      // 下载
+      const blob = await new Promise(r => canvas.toBlob(r, 'image/png', 0.95));
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement('a');
+      const dt   = new Date().toISOString().slice(0,10);
+      a.href = url; a.download = `follow-me-${dt}.png`;
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+      toast('卡片已下载');
+    } catch (err) {
+      console.error(err);
+      toast('生成失败：' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.style.opacity = '';
     }
   });
 

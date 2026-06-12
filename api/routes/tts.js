@@ -2,10 +2,10 @@ const router    = require('express').Router();
 const rateLimit = require('express-rate-limit');
 const { MsEdgeTTS, OUTPUT_FORMAT } = require('msedge-tts');
 
-// TTS 专项限流：每 IP 每分钟 30 次
+// TTS 专项限流：每 IP 每分钟 60 次（足以支撑长文 + 预加载）
 router.use(rateLimit({
   windowMs: 60 * 1000,
-  max: 30,
+  max: 60,
   message: { error: 'TTS 请求太频繁，请稍后再试' },
 }));
 
@@ -48,25 +48,83 @@ function toRateStr(speed) {
   return (pct >= 0 ? '+' : '') + pct + '%';
 }
 
-// ── 路由处理 ────────────────────────────────────────────
+// ── 单次合成：缓冲整段音频后返回 buffer ──────────────────
+// 解决长文章下 Edge TTS 截断/降级问题：
+//   1) 完整缓冲，可校验最小尺寸
+//   2) 超时保护
+//   3) 内部失败立刻抛错，便于上层重试
+function synthOnce(text, voice, speed, timeoutMs = 15000) {
+  return new Promise((resolve, reject) => {
+    let tts;
+    let timer;
+    const chunks = [];
+    let settled = false;
+
+    const finish = (fn, val) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      try { tts && tts.close && tts.close(); } catch {}
+      fn(val);
+    };
+
+    timer = setTimeout(() => finish(reject, new Error('TTS timeout')), timeoutMs);
+
+    (async () => {
+      try {
+        tts = new MsEdgeTTS();
+        await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3);
+        const { audioStream } = tts.toStream(text, { rate: toRateStr(speed) });
+        audioStream.on('data',  (c) => chunks.push(c));
+        audioStream.on('end',   ()  => finish(resolve, Buffer.concat(chunks)));
+        audioStream.on('error', (e) => finish(reject, e));
+      } catch (e) { finish(reject, e); }
+    })();
+  });
+}
+
+// 估算最小合理音频字节（按字符长度大致估）
+//   英文 24kHz 96kbps MP3 大约 12KB/秒
+//   英文阅读约 16 字符/秒（包含空格）
+//   保守取下限 60% → 12000 * (text.length / 16) * 0.6 / 1000
+function minReasonableBytes(text) {
+  const seconds = Math.max(0.4, text.length / 16);
+  return Math.floor(seconds * 12000 * 0.4);   // 给 40% 下限
+}
+
+// ── 路由处理：含重试 ────────────────────────────────────
 router.post('/', validate, async (req, res) => {
   const { text, voice = DEFAULT_VOICE, speed = 1.0 } = req.body;
+  const minBytes = minReasonableBytes(text);
 
-  try {
-    const tts = new MsEdgeTTS();
-    await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3);
-    const { audioStream } = tts.toStream(text, { rate: toRateStr(speed) });
+  const MAX_ATTEMPTS = 3;
+  let lastErr;
 
-    res.set('Content-Type', 'audio/mpeg');
-    res.set('Cache-Control', 'no-store');
-    audioStream.pipe(res);
-    audioStream.on('error', (err) => {
-      console.error('[TTS] stream error:', err.message);
-      if (!res.headersSent) res.status(502).json({ error: 'TTS 流式传输失败' });
-    });
-  } catch (err) {
-    console.error('[TTS] Edge error:', err.message);
-    if (!res.headersSent) res.status(502).json({ error: 'TTS 服务暂时不可用' });
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    try {
+      const buf = await synthOnce(text, voice, speed);
+      if (buf.length < minBytes) {
+        throw new Error(`audio too small (${buf.length} < ${minBytes})`);
+      }
+      // 客户端可能中途取消（abort），写入前再检查一次
+      if (req.aborted) return;
+      res.set('Content-Type', 'audio/mpeg');
+      res.set('Content-Length', buf.length);
+      res.set('Cache-Control', 'no-store');
+      return res.send(buf);
+    } catch (err) {
+      lastErr = err;
+      console.warn(`[TTS] attempt ${attempt}/${MAX_ATTEMPTS} failed: ${err.message}`);
+      // 指数退避：200ms / 500ms
+      if (attempt < MAX_ATTEMPTS) {
+        await new Promise(r => setTimeout(r, 200 * attempt + Math.random() * 200));
+      }
+    }
+  }
+
+  console.error('[TTS] all attempts failed:', lastErr && lastErr.message);
+  if (!res.headersSent) {
+    res.status(502).json({ error: 'TTS 暂时不稳定，请稍后再试或换一段播放' });
   }
 });
 
