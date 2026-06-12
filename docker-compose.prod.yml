@@ -1,0 +1,49 @@
+# ── Follow Me · 生产环境部署 ─────────────────────────────
+# 在 docker-compose.yml 基础上叠加 Caddy 反向代理 + 自动 HTTPS。
+#
+# 启动：
+#   export DOMAIN=read.example.com
+#   export ACME_EMAIL=you@example.com
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# Caddy 会自动从 Let's Encrypt 申请证书并续期，无需手动 certbot。
+
+services:
+  app:
+    # 生产环境不直接暴露 3001 给宿主机，而是通过 caddy 内部网络访问
+    ports: !reset []
+    expose:
+      - "3001"
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: follow-me-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"           # HTTP/3
+    environment:
+      DOMAIN:     ${DOMAIN:-localhost}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:2019/config/", "-O", "/dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+volumes:
+  caddy_data:
+  caddy_config:

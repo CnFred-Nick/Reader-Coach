@@ -13,10 +13,13 @@ npm-debug.log*
 Dockerfile
 .dockerignore
 docker-compose*.yml
+Caddyfile
 README.md
 TECH_DESIGN.md
 SPEC.md
+DEPLOY.md
 scripts/
 .claude/
+.github/
 *.swp
 *.swo

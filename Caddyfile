@@ -1,0 +1,50 @@
+# ── Follow Me · Caddyfile ────────────────────────────────
+# 自动从 Let's Encrypt 申请证书，HTTP→HTTPS 重定向、HTTP/3、压缩、缓存全自动。
+# 通过 docker-compose.prod.yml 注入 {$DOMAIN}、{$ACME_EMAIL} 两个变量。
+
+{
+	# 全局选项
+	email {$ACME_EMAIL}
+	servers {
+		protocols h1 h2 h3
+	}
+}
+
+{$DOMAIN} {
+	# 反向代理到 app 服务的 3001
+	reverse_proxy app:3001 {
+		# 心跳：发现后端宕机时优雅返回 502
+		health_uri      /api/health
+		health_interval 30s
+		health_timeout  5s
+	}
+
+	# 安全响应头
+	header {
+		# HSTS：浏览器记忆 6 个月内只走 HTTPS
+		Strict-Transport-Security "max-age=15552000; includeSubDomains"
+		X-Content-Type-Options    "nosniff"
+		X-Frame-Options           "SAMEORIGIN"
+		Referrer-Policy           "strict-origin-when-cross-origin"
+		Permissions-Policy        "geolocation=(), camera=(), microphone=()"
+		# 服务器版本号不暴露
+		-Server
+		-X-Powered-By
+	}
+
+	# 静态资源缓存（dict json、css、js）
+	@static {
+		path *.json *.css *.js *.woff2 *.svg *.png
+	}
+	header @static Cache-Control "public, max-age=86400"
+
+	# 日志（json，写到 stdout 由 docker 收）
+	log {
+		output stdout
+		format json
+		level  INFO
+	}
+
+	# 启用压缩
+	encode zstd gzip
+}
