@@ -51,49 +51,37 @@
       <span id="cfgGapLabel">150ms</span>
     </div>
 
-    <!-- Difficulty (从右栏移过来) -->
+    <!-- Vocabulary：合并 Difficulty(统计) + Threshold(筛选) -->
     <div class="rail-block">
-      <div class="rail-label">Difficulty</div>
-      <div class="diff-list">
-        <div class="diff-item">
-          <span class="diff-circle" style="color:var(--cet4);border-color:var(--cet4);">4</span>
-          <span class="diff-name">CET-4</span>
-          <span class="diff-count" id="cnt-cet4">—</span>
-        </div>
-        <div class="diff-item">
-          <span class="diff-circle" style="color:var(--cet6);border-color:var(--cet6);">6</span>
-          <span class="diff-name">CET-6</span>
-          <span class="diff-count" id="cnt-cet6">—</span>
-        </div>
-        <div class="diff-item">
-          <span class="diff-circle" style="color:var(--kaoyan);border-color:var(--kaoyan);">研</span>
-          <span class="diff-name">考研</span>
-          <span class="diff-count" id="cnt-kaoyan">—</span>
-        </div>
-        <div class="diff-item">
-          <span class="diff-circle" style="color:var(--ielts);border-color:var(--ielts);">雅</span>
-          <span class="diff-name">雅思</span>
-          <span class="diff-count" id="cnt-ielts">—</span>
-        </div>
-        <div class="diff-item">
-          <span class="diff-circle" style="color:var(--gre);border-color:var(--gre);">G</span>
-          <span class="diff-name">GRE</span>
-          <span class="diff-count" id="cnt-gre">—</span>
-        </div>
+      <div class="rail-label">Vocabulary</div>
+      <div class="vocab-tier-list" id="cfgThreshold" role="radiogroup">
+        <button class="vt-row on" data-th="cet4" role="radio" aria-checked="true">
+          <span class="vt-circle" style="color:var(--cet4);border-color:var(--cet4);">4</span>
+          <span class="vt-name">CET-4</span>
+          <span class="vt-count" id="cnt-cet4">—</span>
+        </button>
+        <button class="vt-row" data-th="cet6" role="radio" aria-checked="false">
+          <span class="vt-circle" style="color:var(--cet6);border-color:var(--cet6);">6</span>
+          <span class="vt-name">CET-6</span>
+          <span class="vt-count" id="cnt-cet6">—</span>
+        </button>
+        <button class="vt-row" data-th="kaoyan" role="radio" aria-checked="false">
+          <span class="vt-circle" style="color:var(--kaoyan);border-color:var(--kaoyan);">研</span>
+          <span class="vt-name">考研</span>
+          <span class="vt-count" id="cnt-kaoyan">—</span>
+        </button>
+        <button class="vt-row" data-th="ielts" role="radio" aria-checked="false">
+          <span class="vt-circle" style="color:var(--ielts);border-color:var(--ielts);">雅</span>
+          <span class="vt-name">雅思</span>
+          <span class="vt-count" id="cnt-ielts">—</span>
+        </button>
+        <button class="vt-row" data-th="gre" role="radio" aria-checked="false">
+          <span class="vt-circle" style="color:var(--gre);border-color:var(--gre);">G</span>
+          <span class="vt-name">GRE</span>
+          <span class="vt-count" id="cnt-gre">—</span>
+        </button>
       </div>
-    </div>
-
-    <!-- Threshold (从右栏移过来) -->
-    <div class="rail-block">
-      <div class="rail-label">Threshold</div>
-      <div class="thresh-list" id="cfgThreshold">
-        <button data-th="cet4" class="on">≥ CET-4</button>
-        <button data-th="cet6">≥ CET-6</button>
-        <button data-th="kaoyan">≥ 考研</button>
-        <button data-th="ielts">≥ 雅思</button>
-        <button data-th="gre">≥ GRE</button>
-      </div>
-      <div class="thresh-note">以下难度的词不标色</div>
+      <div class="vt-note">点选 = 只标记此级别及以上</div>
     </div>
 
     <!-- Voice -->
@@ -111,7 +99,7 @@
       </button>
       <button class="rail-btn" id="btnArticles">
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:6px;"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-        文章库 <span class="rail-count" id="articlesCount">0</span>
+        笔记本 <span class="rail-count" id="articlesCount">0</span>
       </button>
       <button class="rail-btn" id="btnTheme">
         <span id="themeIcon" style="margin-right:6px;display:inline-flex;vertical-align:-2px;"></span>
@@ -390,13 +378,13 @@
   </div>
 </div>
 
-<!-- ── Articles modal（文章库） ───────────────────── -->
+<!-- ── Articles modal（笔记本） ───────────────────── -->
 <div class="modal-mask" id="articlesModal" hidden>
   <div class="modal articles-modal">
     <header class="modal-head">
       <div>
-        <div class="modal-kicker">My Library</div>
-        <h2 class="modal-title">文章库 <span class="modal-count" id="articlesModalCount">0</span></h2>
+        <div class="modal-kicker">My Notebook</div>
+        <h2 class="modal-title">笔记本 <span class="modal-count" id="articlesModalCount">0</span></h2>
       </div>
       <div class="modal-actions">
         <button class="col-btn" id="btnArticlesExport">导出 JSON</button>
@@ -408,7 +396,7 @@
     </header>
     <div class="modal-body">
       <div class="vocab-empty" id="articlesEmpty" hidden>
-        <p>文章库还是空的。<br>每次粘贴或抓取的文章会自动保存到这里，<em>下次想读直接点开</em>。</p>
+        <p>笔记本还是空的。<br>每次粘贴或抓取的文章会自动保存到这里，<em>下次想读直接点开</em>。</p>
       </div>
       <div class="articles-list" id="articlesList"></div>
     </div>
@@ -611,6 +599,7 @@
   const empty     = $('#empty');
   const paste     = $('#paste');
   const article   = $('#article');
+  const column    = $('.column');
   const titleEl   = $('#articleTitle');
   const kickerEl  = $('#articleKicker');
   const segsEl    = $('#segments');
@@ -780,6 +769,7 @@ The custodian switches off the reading lamps one by one, and the building exhale
     $('#btnRead').innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> 朗读全文';
     $('#btnClear').hidden  = false;
     transport.classList.remove('show');
+    syncMobileReadingChrome();
 
     Streak?.addArticle?.();
     window.__rcSaveArticle?.(text, inferred, 'doc', window.__rcLastSource || '');
@@ -874,6 +864,7 @@ The custodian switches off the reading lamps one by one, and the building exhale
     article.hidden = false;
     $('#btnRead').disabled = false;
     $('#btnClear').hidden  = false;
+    syncMobileReadingChrome();
 
     // Build player
     if (player) player.stop();
@@ -982,6 +973,7 @@ There is a peculiar **magic** to a library after the last visitor has gone. The 
     docBodyEl.hidden = true;
     segsEl.hidden = false;
     document.body.classList.remove('doc-mode');
+    document.body.classList.remove('mobile-reading', 'mobile-clear');
     TIER_ORDER.forEach(t => {
       const el = $(`#cnt-${t}`);
       if (el) el.textContent = '—';
@@ -1102,6 +1094,7 @@ There is a peculiar **magic** to a library after the last visitor has gone. The 
   let hoverTimer = null;
   let glossPinned = false;          // 鼠标移到 popover 上时不消失
   let currentWord = null;           // 当前 popover 关联的 .word 元素
+  let glossRaf = 0;
   article.addEventListener('mouseover', (e) => {
     const w = e.target.closest('.word[data-level]');
     if (!w || w.classList.contains('below-threshold')) return;
@@ -1112,16 +1105,54 @@ There is a peculiar **magic** to a library after the last visitor has gone. The 
     if (!e.target.closest('.word')) return;
     clearTimeout(hoverTimer);
     // 延迟关闭，给鼠标移到 popover 上的时间
-    hoverTimer = setTimeout(() => { if (!glossPinned) gloss.classList.remove('show'); }, 120);
+    hoverTimer = setTimeout(() => { if (!glossPinned) hideGloss(); }, 120);
   });
   gloss.addEventListener('mouseenter', () => { glossPinned = true; clearTimeout(hoverTimer); });
-  gloss.addEventListener('mouseleave', () => { glossPinned = false; gloss.classList.remove('show'); });
+  gloss.addEventListener('mouseleave', () => { glossPinned = false; hideGloss(); });
 
   // 上一次发起的详细查询 token，避免快速跨词时旧请求覆盖新弹窗
   let glossLookupToken = 0;
 
+  function hideGloss() {
+    gloss.classList.remove('show');
+    currentWord = null;
+    glossLookupToken++;
+  }
+
+  function requestGlossReposition() {
+    if (glossRaf) return;
+    glossRaf = requestAnimationFrame(() => {
+      glossRaf = 0;
+      syncGlossPosition();
+    });
+  }
+
+  function syncGlossPosition() {
+    if (!gloss.classList.contains('show') || !currentWord) return;
+    if (!article.contains(currentWord) || currentWord.classList.contains('below-threshold')) {
+      hideGloss();
+      return;
+    }
+
+    const r = currentWord.getBoundingClientRect();
+    const viewportTop = column ? column.getBoundingClientRect().top : 0;
+    const viewportBottom = column ? column.getBoundingClientRect().bottom : innerHeight;
+    const offscreen = r.bottom < viewportTop || r.top > viewportBottom || r.right < 0 || r.left > innerWidth;
+    if (offscreen) {
+      hideGloss();
+      return;
+    }
+
+    positionGloss(currentWord);
+  }
+
+  column?.addEventListener('scroll', requestGlossReposition, { passive: true });
+  window.addEventListener('scroll', requestGlossReposition, { passive: true });
+  window.addEventListener('resize', requestGlossReposition);
+
   async function showGloss(w) {
     currentWord = w;
+    const token = ++glossLookupToken;
     const lvl  = w.dataset.level;
     const base = w.dataset.base || w.textContent;
 
@@ -1148,6 +1179,7 @@ There is a peculiar **magic** to a library after the last visitor has gone. The 
     // 已收藏状态
     if (window.Vocab) {
       const saved = await Vocab.has(base);
+      if (token !== glossLookupToken || currentWord !== w) return;
       updateGlossSaveBtn(saved);
     }
 
@@ -1156,7 +1188,6 @@ There is a peculiar **magic** to a library after the last visitor has gone. The 
     gloss.classList.add('show');
 
     // ── 2. 异步加载详细释义 ──
-    const token = ++glossLookupToken;
     if (window.OnlineDict) {
       try {
         const data = await OnlineDict.lookup(base);
@@ -1166,7 +1197,9 @@ There is a peculiar **magic** to a library after the last visitor has gone. The 
         if (token !== glossLookupToken) return;
         $('#glossLoading').hidden = true;
       } finally {
-        positionGloss(w);                              // 内容变高重新定位
+        if (token === glossLookupToken && currentWord === w) {
+          positionGloss(w);                            // 内容变高重新定位
+        }
       }
     } else {
       $('#glossLoading').hidden = true;
@@ -1447,12 +1480,14 @@ There is a peculiar **magic** to a library after the last visitor has gone. The 
 
   // ── Threshold ───────────────────────────────────────
   $('#cfgThreshold').addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b) return;
-    $$('#cfgThreshold button').forEach(x => x.classList.remove('on'));
-    b.classList.add('on');
+    const b = e.target.closest('button[data-th]'); if (!b) return;
+    $$('#cfgThreshold button').forEach(x => {
+      const on = x === b;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
     config.threshold = b.dataset.th;
     saveConfig();
-    // 同时作用于跟读视图和文档视图（任一存在词都生效）
     if (article && !article.hidden) {
       Reader.applyThreshold(article, config.threshold);
       $('#metaThreshold').textContent = `threshold ≥ ${TIER_LABEL[config.threshold]}`;
@@ -1462,7 +1497,11 @@ There is a peculiar **magic** to a library after the last visitor has gone. The 
   // ── Reflect saved config ────────────────────────────
   $('#cfgGap').value = config.gap;
   $('#cfgGapLabel').textContent = config.gap + 'ms';
-  $$('#cfgThreshold button').forEach(x => x.classList.toggle('on', x.dataset.th === config.threshold));
+  $$('#cfgThreshold button').forEach(x => {
+    const on = x.dataset.th === config.threshold;
+    x.classList.toggle('on', on);
+    x.setAttribute('aria-checked', on ? 'true' : 'false');
+  });
   syncPaceChips();
 
   // ── Toast helper ────────────────────────────────────
@@ -1488,7 +1527,7 @@ There is a peculiar **magic** to a library after the last visitor has gone. The 
   }
   Vocab.init().then(updateVocabCount).catch(() => {});
 
-  // ── 文章库 ────────────────────────────────────────────
+  // ── 笔记本 ────────────────────────────────────────────
   const articlesModal = $('#articlesModal');
   async function updateArticlesCount() {
     if (!window.Articles) return;
@@ -1506,6 +1545,12 @@ There is a peculiar **magic** to a library after the last visitor has gone. The 
     if (d < 86400)     return `${Math.floor(d/3600)} 小时前`;
     if (d < 86400*7)   return `${Math.floor(d/86400)} 天前`;
     return new Date(ts).toLocaleDateString('zh-CN');
+  }
+  function fmtFull(ts) {
+    if (!ts) return '';
+    const d = new Date(ts);
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   }
   function snippet(text, n = 96) {
     const t = text.replace(/^#+\s*/gm, '').replace(/\s+/g, ' ').trim();
@@ -1526,17 +1571,27 @@ There is a peculiar **magic** to a library after the last visitor has gone. The 
           <span class="article-mode-tag mode-${a.mode}">${a.mode === 'doc' ? '文档' : '跟读'}</span>
           <span class="article-title-row">${escapeHtmlSafe(a.title)}</span>
           <span class="article-spacer"></span>
-          <button class="article-act" data-act="open" data-id="${a.id}" title="加载">
+          <button class="article-act" data-act="open" data-id="${a.id}" title="打开">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h13M12 5l7 7-7 7"/></svg>
           </button>
           <button class="article-act" data-act="del" data-id="${a.id}" title="删除">✕</button>
         </div>
         <div class="article-snippet">${escapeHtmlSafe(snippet(a.text))}</div>
+        <div class="article-times">
+          <span title="创建于 ${fmtFull(a.createdAt)}">
+            <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="10"/></svg>
+            创建 ${fmtAgo(a.createdAt)}
+          </span>
+          <span class="dot"></span>
+          <span title="上次阅读 ${fmtFull(a.lastReadAt)}">
+            <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            上次 ${fmtAgo(a.lastReadAt)}
+          </span>
+        </div>
         <div class="article-meta-row">
           <span>${a.wordCount || 0} 词</span>
           ${a.cnCharCount ? `<span class="dot"></span><span>${a.cnCharCount} 汉字</span>` : ''}
           <span class="dot"></span><span>读过 ${a.readCount || 1} 次</span>
-          <span class="dot"></span><span>${fmtAgo(a.lastReadAt)}</span>
           ${a.source ? `<span class="dot"></span><a class="article-src" href="${escapeHtmlSafe(a.source)}" target="_blank" rel="noopener">来源</a>` : ''}
         </div>
       `;
@@ -1583,11 +1638,11 @@ There is a peculiar **magic** to a library after the last visitor has gone. The 
 
   // 清空
   $('#btnArticlesClear').addEventListener('click', async () => {
-    if (!confirm('确定要清空文章库？这个操作不可撤销。')) return;
+    if (!confirm('确定要清空笔记本？这个操作不可撤销。')) return;
     await Articles.clear();
     await updateArticlesCount();
     openArticles();
-    toast('文章库已清空');
+    toast('笔记本已清空');
   });
 
   // 导出
@@ -1597,7 +1652,7 @@ There is a peculiar **magic** to a library after the last visitor has gone. The 
     const url  = URL.createObjectURL(blob);
     const a    = document.createElement('a');
     const dt   = new Date().toISOString().slice(0,10);
-    a.href = url; a.download = `follow-me-articles-${dt}.json`;
+    a.href = url; a.download = `follow-me-notes-${dt}.json`;
     document.body.appendChild(a); a.click(); a.remove();
     URL.revokeObjectURL(url);
     toast('已导出');
@@ -1611,7 +1666,7 @@ There is a peculiar **magic** to a library after the last visitor has gone. The 
       const n = await Articles.importJSON(text);
       await updateArticlesCount();
       openArticles();
-      toast(`已导入 ${n} 篇文章`);
+      toast(`已导入 ${n} 条笔记`);
     } catch (err) {
       toast('导入失败：' + err.message);
     } finally { e.target.value = ''; }
@@ -2109,12 +2164,49 @@ There is a peculiar **magic** to a library after the last visitor has gone. The 
   // ── 移动端抽屉 ────────────────────────────────────────
   const mobileMenu     = $('#mobileMenu');
   const drawerBackdrop = $('#drawerBackdrop');
+  const mobileQuery     = window.matchMedia('(max-width: 860px)');
+  let lastMobileScrollTop = 0;
+
+  function isMobileArticleVisible() {
+    return mobileQuery.matches && article && !article.hidden && !document.body.classList.contains('drawer-open');
+  }
+
+  function syncMobileReadingChrome() {
+    const active = isMobileArticleVisible();
+    document.body.classList.toggle('mobile-reading', active);
+    if (!active) {
+      document.body.classList.remove('mobile-clear');
+      return;
+    }
+    if (column.scrollTop < 28) document.body.classList.remove('mobile-clear');
+    lastMobileScrollTop = column.scrollTop;
+  }
+
+  function handleMobileReadingScroll() {
+    if (!isMobileArticleVisible()) {
+      syncMobileReadingChrome();
+      return;
+    }
+    const top = column.scrollTop;
+    const delta = top - lastMobileScrollTop;
+    if (top < 28 || delta < -8) {
+      document.body.classList.remove('mobile-clear');
+    } else if (delta > 5) {
+      document.body.classList.add('mobile-clear');
+    }
+    lastMobileScrollTop = top;
+  }
+
   function toggleDrawer(open) {
     const willOpen = (open === undefined) ? !document.body.classList.contains('drawer-open') : open;
     document.body.classList.toggle('drawer-open', willOpen);
+    syncMobileReadingChrome();
   }
   mobileMenu.addEventListener('click', () => toggleDrawer());
   drawerBackdrop.addEventListener('click', () => toggleDrawer(false));
+  column.addEventListener('scroll', handleMobileReadingScroll, { passive: true });
+  mobileQuery.addEventListener?.('change', syncMobileReadingChrome);
+  window.addEventListener('resize', syncMobileReadingChrome, { passive: true });
   // 点击左栏内的按钮后自动关闭抽屉
   $('.rail-left').addEventListener('click', (e) => {
     if (window.innerWidth > 860) return;
