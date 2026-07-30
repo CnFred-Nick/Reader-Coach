@@ -137,6 +137,10 @@ function renderArticle(rawText, opts = {}) {
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>
           重读本段
         </button>
+        <button class="btn-tail" data-act="shadow">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3M8 22h8"/></svg>
+          跟读训练
+        </button>
         <button class="btn-tail" data-act="share">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
           生成卡片
@@ -227,11 +231,21 @@ function createPlayer({ segments, root, config, onProgress, onSegmentChange }) {
     onSegmentChange && onSegmentChange(idx);
   }
 
+  function warmQueue(idx) {
+    if (!window.TTSClient?.prefetchMany) return;
+    const upcoming = segments.slice(idx + 1, idx + 4).map(segment => segment.text);
+    TTSClient.prefetchMany(upcoming, {
+      rate: config.rate,
+      voice: config.voiceURI || undefined,
+    });
+  }
+
   function speak(idx) {
     cursor = idx;
     setActive(cursor);
     if (cursor >= segments.length) { stop(); return; }
     const seg = segments[cursor];
+    warmQueue(cursor);
     utterStart = performance.now();
     utterEstMs = (seg.wordCount / (2.6 * config.rate)) * 1000;
 
@@ -289,8 +303,8 @@ function createPlayer({ segments, root, config, onProgress, onSegmentChange }) {
       if (!currentUtter || !playing) return;
       const t = Math.min(1, (performance.now() - utterStart) / utterEstMs);
       onProgress && onProgress(cursor, t);
-      // 播到 60% 时预加载下一段，消除段间网络延迟
-      if (!prefetched && t >= 0.6 && window.TTSClient?.prefetch) {
+      // Keep the immediate next segment warm if the initial queue was interrupted.
+      if (!prefetched && t >= 0.35 && window.TTSClient?.prefetch) {
         const next = cursor + 1;
         if (next < segments.length) {
           TTSClient.prefetch(segments[next].text, { rate: config.rate, voice: config.voiceURI || undefined });
@@ -316,7 +330,7 @@ function createPlayer({ segments, root, config, onProgress, onSegmentChange }) {
   function pause() {
     playing = false;
     if (window.TTSClient) {
-      TTSClient.stop();
+      TTSClient.stop({ clearQueue: false });
       currentUtter = null;
     } else if (speechSynthesis.speaking && !speechSynthesis.paused) {
       speechSynthesis.pause();

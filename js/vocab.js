@@ -2,7 +2,8 @@
 // 生词本：IndexedDB 持久化，纯本地存储，不上传。
 // 暴露 window.Vocab。
 // 数据结构：
-//   { base, raw, level, pos, gloss, context, articleTitle, savedAt }
+//   { base, raw, level, pos, gloss, detail, context, articleTitle,
+//     savedAt, dueAt, reviewStage, reviewCount, lastReviewedAt }
 
 (() => {
   const DB_NAME    = 'rc-vocab';
@@ -37,11 +38,22 @@
   async function add(entry) {
     await init();
     entry.savedAt = entry.savedAt || Date.now();
+    entry.dueAt = Number.isFinite(entry.dueAt) ? entry.dueAt : entry.savedAt;
+    entry.reviewStage = Number.isFinite(entry.reviewStage) ? entry.reviewStage : 0;
+    entry.reviewCount = Number.isFinite(entry.reviewCount) ? entry.reviewCount : 0;
     return new Promise((resolve, reject) => {
       const req = tx('readwrite').put(entry);
       req.onsuccess = () => resolve(entry);
       req.onerror   = () => reject(req.error);
     });
+  }
+
+  async function update(base, patch) {
+    await init();
+    const old = await get(base);
+    if (!old) return null;
+    const next = { ...old, ...patch, base: old.base };
+    return add(next);
   }
 
   async function remove(base) {
@@ -93,6 +105,53 @@
     });
   }
 
+  async function getDue(limit = 20, now = Date.now()) {
+    const all = await getAll();
+    return all
+      .filter(word => (Number.isFinite(word.dueAt) ? word.dueAt : word.savedAt || 0) <= now)
+      .sort((a, b) => (a.dueAt || a.savedAt || 0) - (b.dueAt || b.savedAt || 0))
+      .slice(0, limit);
+  }
+
+  async function dueCount(now = Date.now()) {
+    const all = await getAll();
+    return all.filter(word =>
+      (Number.isFinite(word.dueAt) ? word.dueAt : word.savedAt || 0) <= now
+    ).length;
+  }
+
+  async function review(base, rating) {
+    const word = await get(base);
+    if (!word) return null;
+    const now = Date.now();
+    const day = 24 * 60 * 60 * 1000;
+    const stage = Number.isFinite(word.reviewStage) ? word.reviewStage : 0;
+    let nextStage = stage;
+    let delay;
+
+    if (rating === 'again') {
+      nextStage = 0;
+      delay = 10 * 60 * 1000;
+    } else if (rating === 'hard') {
+      nextStage = Math.max(1, stage);
+      delay = day;
+    } else if (rating === 'easy') {
+      nextStage = Math.min(6, stage + 2);
+      delay = [3, 7, 14, 30, 60, 90, 120][nextStage] * day;
+    } else {
+      nextStage = Math.min(6, stage + 1);
+      delay = [1, 3, 7, 14, 30, 60, 90][nextStage] * day;
+    }
+
+    return update(base, {
+      reviewStage: nextStage,
+      reviewCount: (word.reviewCount || 0) + 1,
+      lastReviewedAt: now,
+      dueAt: now + delay,
+      lastRating: rating,
+    });
+  }
+
   async function clear() {
     await init();
     return new Promise((resolve) => {
@@ -126,6 +185,7 @@
   }
 
   window.Vocab = {
-    init, add, remove, has, get, getAll, count, clear, exportJSON, importJSON,
+    init, add, update, remove, has, get, getAll, count, getDue, dueCount, review,
+    clear, exportJSON, importJSON,
   };
 })();

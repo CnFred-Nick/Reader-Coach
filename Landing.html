@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Follow Me · 把任何英文文章变成一节跟读课</title>
-<meta name="description" content="粘贴一篇英文文章，自动断句、按 CET-4 到 GRE 五档染色、悬停查中文释义、分段朗读。给备考与外刊读者的轻量精读工具。" />
+<title>Follow Me · 英文阅读、跟读、生词本与笔记本</title>
+<meta name="description" content="粘贴英文文章或外刊链接，自动提取正文、断句、朗读、难词分级、在线查词、收藏生词、保存笔记。支持跟读模式、文档阅读模式和移动端清屏阅读。" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Source+Serif+Pro:ital,wght@0,400;0,500;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -24,6 +24,7 @@
     <a href="#how">如何使用</a>
     <a href="#levels">难度分级</a>
     <a href="#features">核心功能</a>
+    <a href="#notebook">生词与笔记</a>
   </div>
   <a href="App.html" class="nav-cta">
     打开网页版
@@ -36,15 +37,15 @@
 <!-- ── Hero ───────────────────────────────────────────────── -->
 <section class="hero">
   <div class="container">
-    <div class="hero-eyebrow">English reading practice · 原型版 v0.1</div>
+    <div class="hero-eyebrow">English reading practice · Reading room</div>
 
     <h1>
-      把任何英文文章<br>
-      变成一节<em>跟读课</em>。
+      把英文文章<br>
+      变成可跟读、可收藏、可复习的<em>阅读室</em>。
     </h1>
 
     <p class="lede">
-      粘贴一篇外刊、一段课文、一篇散文，Follow Me会自动按一口气可读完的节奏切段、把 CET-4 到 GRE 的难词分五档染色、朗读全文，并允许你重读任意一段或框选任意一句重新跟读。无注册，无登录，打开即用。
+      粘贴外刊链接、课文、真题或任意英文文本，Follow Me 会自动提取正文、切分跟读段落、按 CET-4 到 GRE 五档标记难词、朗读全文，并把查过和收藏过的词沉淀到可搜索的生词本。也可以切到文档阅读模式，把它当成一间安静的英文阅读室。
     </p>
 
     <div class="hero-cta">
@@ -56,11 +57,11 @@
     </div>
 
     <div class="hero-meta">
-      <span><span class="hero-meta-dot" style="display:inline-block;vertical-align:1px;margin-right:6px;width:5px;height:5px;border-radius:99px;background:#10b981;"></span>原型已上线 · 双击即开</span>
+      <span><span class="hero-meta-dot" style="display:inline-block;vertical-align:1px;margin-right:6px;width:5px;height:5px;border-radius:99px;background:#10b981;"></span>本地优先 · 打开即用</span>
       <span>·</span>
-      <span>内置 1500 词分级词典</span>
+      <span>五档难词标记 + 在线释义例句</span>
       <span>·</span>
-      <span>浏览器内置 TTS + 云端音色可插</span>
+      <span>Edge TTS / 浏览器 TTS 自动兜底</span>
     </div>
 
     <!-- ── Hero demo card ── -->
@@ -103,14 +104,14 @@
 <section class="section" id="how">
   <div class="container">
     <div class="section-eyebrow">How it works</div>
-    <h2 class="section-title serif">三步，从一段文字到一节课。</h2>
-    <p class="section-sub">从粘贴到开口跟读，平均只需要 5 秒。没有配置项，没有「请先创建项目」。</p>
+    <h2 class="section-title serif">三步，从一篇文章到一次完整练习。</h2>
+    <p class="section-sub">输入、阅读、复习都在同一个页面完成。适合外刊精读、考试阅读、口语跟读和长期词汇积累。</p>
 
     <div class="steps">
       <div class="step">
         <div class="step-num"><em>i.</em>&nbsp;粘贴</div>
-        <h3>把文章贴进来</h3>
-        <p>支持任何长度的英文文本——外刊段落、考研真题、一整篇散文。也支持拖拽 .txt 文件。</p>
+        <h3>粘贴文本或链接</h3>
+        <p>可以直接粘贴英文文本，也可以粘贴外刊链接自动抓取正文。每次导入的文章会自动进入笔记本，之后可再次打开。</p>
         <div class="step-vis">
           <code>The fluorescent lights hum overhead,
 a low drone that no one notices
@@ -121,8 +122,8 @@ the stacks...</code>
 
       <div class="step">
         <div class="step-num"><em>ii.</em>&nbsp;解析</div>
-        <h3>智能断句 + 难词分级</h3>
-        <p>启发式断句算法保证每段 8–22 词，正好是一口气能读完的长度；同时按五档难度给生词染色。</p>
+        <h3>选择跟读或文档阅读</h3>
+        <p>跟读模式会把文章切成一口气可读完的段落；文档阅读模式保留文章结构，更适合长文、学习计划和笔记材料。</p>
         <div class="step-vis">
           <div class="seg-line"><span class="seg-num">01</span><span class="seg-text">There is a peculiar magic to a library…</span><span class="seg-bar"><span style="width:100%;"></span></span></div>
           <div class="seg-line"><span class="seg-num">02</span><span class="seg-text">The fluorescent lights hum overhead…</span><span class="seg-bar"><span style="width:70%;"></span></span></div>
@@ -133,8 +134,8 @@ the stacks...</code>
 
       <div class="step">
         <div class="step-num"><em>iii.</em>&nbsp;跟读</div>
-        <h3>分段朗读，随时回放</h3>
-        <p>每段读完都会浮出【重读本段】【继续整篇】两个按钮。鼠标框选任意句子，立刻能听到 TTS 重新朗读这段。</p>
+        <h3>朗读、查词、复习</h3>
+        <p>点击播放即可朗读全文。悬停难词查看释义、音标和例句；收藏后进入生词本，支持发音、搜索、折叠复习。</p>
         <div class="step-vis" style="background:#fff;border-style:solid;">
           <div style="font-size:13px;color:var(--ink);margin-bottom:10px;line-height:1.6;">
             …the spines of the books seem to lean forward, eager to be noticed.
@@ -236,7 +237,7 @@ the stacks...</code>
       <div class="feat">
         <div class="feat-num">03 / TOOLTIP</div>
         <h4>悬停查词，不打断</h4>
-        <p>鼠标移到下划线单词上立刻看到中文释义和难度档。移开自动关闭。不点击，不跳转，不离开当前位置。</p>
+        <p>鼠标移到下划线单词上立刻看到中文释义、音标、US/UK 发音、英文释义和例句。不跳转，不离开当前位置。</p>
       </div>
       <div class="feat">
         <div class="feat-num">04 / PLAYER</div>
@@ -256,7 +257,7 @@ the stacks...</code>
       <div class="feat">
         <div class="feat-num">07 / TTS ADAPTER</div>
         <h4>多家朗读引擎</h4>
-        <p>默认走浏览器内置 Web Speech，无需任何配置。<br>预留 ElevenLabs / Azure Speech / OpenAI TTS 接入位。</p>
+        <p>优先使用后端 Edge TTS，返回异常音频时自动降级到浏览器 Web Speech，避免错误音频被硬播成杂音。</p>
       </div>
       <div class="feat">
         <div class="feat-num">08 / THRESHOLD</div>
@@ -264,9 +265,66 @@ the stacks...</code>
         <p>过了 CET-6 的同学可以隐藏前两档颜色，只看考研、雅思、GRE 的难词；初学者反过来一档不漏。</p>
       </div>
       <div class="feat">
-        <div class="feat-num">09 / OFFLINE</div>
-        <h4>本地优先</h4>
-        <p>词典内嵌在前端，断句和染色完全在浏览器里完成。零网络请求，零延迟。地铁里也能用。</p>
+        <div class="feat-num">09 / VOCAB</div>
+        <h4>折叠式生词本</h4>
+        <p>收藏词会保存释义、例句、上下文和来源。默认只看短释义；悬浮自动展开，打开后可听 US/UK 发音和例句朗读。</p>
+      </div>
+      <div class="feat">
+        <div class="feat-num">10 / SEARCH</div>
+        <h4>中英文搜索</h4>
+        <p>生词本支持搜索英文单词、词性、中文释义、英文释义、例句、上下文和文章来源，复习时不用翻列表。</p>
+      </div>
+      <div class="feat">
+        <div class="feat-num">11 / NOTEBOOK</div>
+        <h4>文章笔记本</h4>
+        <p>每次粘贴或抓取的文章会自动保存，可按跟读/文档模式重新打开，保留阅读次数、创建时间和最近阅读时间。</p>
+      </div>
+      <div class="feat">
+        <div class="feat-num">12 / MOBILE</div>
+        <h4>移动端清屏阅读</h4>
+        <p>手机上使用 fixed 标题栏，滑动正文会自动收起功能块，只保留标题和必要播放控件，阅读空间更干净。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Notebook / Vocab ───────────────────────────────────── -->
+<section class="section" id="notebook">
+  <div class="container">
+    <div class="section-eyebrow">Vocab & notebook</div>
+    <h2 class="section-title serif">阅读时遇到的词，<br>会变成可以复习的材料。</h2>
+    <p class="section-sub">Follow Me 不只是临时查词。每个收藏词都会带着短释义、在线词典详情、例句、原文上下文和文章来源进入生词本；每篇文章也会自动进入笔记本。</p>
+
+    <div class="features">
+      <div class="feat">
+        <div class="feat-num">VOCAB CARD</div>
+        <h4>默认折叠，悬浮展开</h4>
+        <p>收起时只看单词、难度、短释义和普通发音；鼠标悬浮或点击倒三角后，展开完整释义、例句、上下文和来源。</p>
+      </div>
+      <div class="feat">
+        <div class="feat-num">PRONUNCIATION</div>
+        <h4>单词与例句都能听</h4>
+        <p>有词典原声时显示 US / UK 发音；没有原声时使用 TTS 朗读兜底。例句旁也有小喇叭，适合跟读复习。</p>
+      </div>
+      <div class="feat">
+        <div class="feat-num">SEARCH</div>
+        <h4>中英文混合检索</h4>
+        <p>搜索框会匹配英文单词、中文释义、英文 definition、example sentence、上下文和来源文章标题。</p>
+      </div>
+      <div class="feat">
+        <div class="feat-num">ARTICLE LIBRARY</div>
+        <h4>自动保存文章</h4>
+        <p>粘贴文本或抓取链接后，文章会保存到笔记本。以后可以直接打开，不需要重新复制原文。</p>
+      </div>
+      <div class="feat">
+        <div class="feat-num">LOCAL FIRST</div>
+        <h4>本地优先存储</h4>
+        <p>生词、文章和阅读记录保存在浏览器 IndexedDB。导入导出 JSON 后，也方便迁移到另一台设备。</p>
+      </div>
+      <div class="feat">
+        <div class="feat-num">REVIEW LOOP</div>
+        <h4>从阅读回到复习</h4>
+        <p>读文章时收藏，复习时搜索；从一个词可以回到它出现的上下文，也可以单独听词和例句。</p>
       </div>
     </div>
   </div>
@@ -276,7 +334,7 @@ the stacks...</code>
 <section style="padding: 96px 0 24px;">
   <div class="cta-block">
     <h2>所以，<em>开始读吧</em>。</h2>
-    <p>原型阶段，免费，无需注册。打开网页粘贴一段英文，10 秒后你就在跟读了。</p>
+    <p>无需注册。打开网页粘贴一段英文，或贴一个外刊链接，从朗读、查词到复习都可以在同一个阅读室里完成。</p>
     <div style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;">
       <a class="btn btn-primary" href="App.html">
         立即打开网页版
@@ -287,7 +345,7 @@ the stacks...</code>
 </section>
 
 <footer class="footer">
-  <div>© 2026 Follow Me · v0.1 prototype</div>
+  <div>© 2026 Follow Me · Reading Room</div>
   <div class="footer-links">
     <a href="App.html">网页版</a>
     <a href="#top">回到顶部</a>

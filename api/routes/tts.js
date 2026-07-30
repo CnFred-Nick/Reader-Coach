@@ -92,6 +92,12 @@ function minReasonableBytes(text) {
   return Math.floor(seconds * 12000 * 0.4);   // 给 40% 下限
 }
 
+function looksLikeMp3(buf) {
+  if (!Buffer.isBuffer(buf) || buf.length < 4) return false;
+  if (buf[0] === 0x49 && buf[1] === 0x44 && buf[2] === 0x33) return true; // ID3
+  return buf[0] === 0xff && (buf[1] & 0xe0) === 0xe0;                    // MPEG frame sync
+}
+
 // ── 路由处理：含重试 ────────────────────────────────────
 router.post('/', validate, async (req, res) => {
   const { text, voice = DEFAULT_VOICE, speed = 1.0 } = req.body;
@@ -105,6 +111,9 @@ router.post('/', validate, async (req, res) => {
       const buf = await synthOnce(text, voice, speed);
       if (buf.length < minBytes) {
         throw new Error(`audio too small (${buf.length} < ${minBytes})`);
+      }
+      if (!looksLikeMp3(buf)) {
+        throw new Error('invalid mp3 payload');
       }
       // 客户端可能中途取消（abort），写入前再检查一次
       if (req.aborted) return;

@@ -88,11 +88,15 @@
     <div class="rail-block">
       <div class="rail-label">Voice</div>
       <select id="cfgVoice" class="rail-select"></select>
+      <button class="tts-status" id="ttsStatus" type="button" title="点击重新检测语音服务">
+        <span class="tts-status-dot"></span>
+        <span id="ttsStatusText">正在检测语音服务</span>
+      </button>
     </div>
 
     <!-- Actions -->
     <div class="rail-block">
-      <button class="rail-btn" id="btnSample">载入示例</button>
+      <button class="rail-btn" id="btnSample">粘贴文章</button>
       <button class="rail-btn" id="btnVocab">
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:6px;"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
         生词本 <span class="rail-count" id="vocabCount">0</span>
@@ -171,7 +175,7 @@
           placeholder="或在这里直接粘贴英文文本…"></textarea>
         <div class="paste-foot">
           <span class="hint">无注册 · 无需登录 · 文本不离开你的浏览器</span>
-          <button class="col-btn" id="btnLoadSample2">载入示例</button>
+          <button class="col-btn" id="btnLoadSample2">粘贴文章</button>
           <button class="col-btn primary" id="btnParse" disabled>
             <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
             <span id="btnParseLabel">解析并朗读</span>
@@ -200,6 +204,10 @@
           </div>
         </div>
         <div class="head-actions">
+          <button class="col-btn" id="btnShadow" disabled>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3M8 22h8"/></svg>
+            跟读训练
+          </button>
           <button class="col-btn primary" id="btnRead" disabled>
             <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
             开始朗读
@@ -362,6 +370,9 @@
         <h2 class="modal-title">生词本 <span class="modal-count" id="vocabModalCount">0</span></h2>
       </div>
       <div class="modal-actions">
+        <button class="col-btn primary" id="btnVocabReview">
+          今日复习 <span class="review-due-count" id="reviewDueCount">0</span>
+        </button>
         <button class="col-btn" id="btnVocabExport">导出 JSON</button>
         <label class="col-btn" for="vocabImportInput" style="cursor:pointer;">导入 JSON</label>
         <input type="file" id="vocabImportInput" accept=".json,application/json" hidden />
@@ -370,10 +381,78 @@
       </div>
     </header>
     <div class="modal-body">
+      <div class="vocab-search-wrap">
+        <input id="vocabSearch" class="vocab-search" type="search" placeholder="搜索英文 / 中文释义 / 例句" autocomplete="off" />
+      </div>
+      <section class="review-panel" id="reviewPanel" hidden>
+        <div class="review-progress">
+          <span id="reviewProgress">1 / 1</span>
+          <button class="review-exit" id="btnReviewExit">返回生词本</button>
+        </div>
+        <div class="review-card" id="reviewCard">
+          <div class="review-prompt">看到这个词，你还记得吗？</div>
+          <div class="review-word" id="reviewWord"></div>
+          <button class="review-reveal" id="btnReviewReveal">显示答案</button>
+          <div class="review-answer" id="reviewAnswer" hidden>
+            <div class="review-gloss" id="reviewGloss"></div>
+            <div class="review-context" id="reviewContext"></div>
+            <div class="review-ratings">
+              <button data-rating="again">忘记了<small>10 分钟</small></button>
+              <button data-rating="hard">有点难<small>1 天</small></button>
+              <button data-rating="good" class="primary">记得<small>按计划</small></button>
+              <button data-rating="easy">很熟悉<small>延长间隔</small></button>
+            </div>
+          </div>
+        </div>
+        <div class="review-done" id="reviewDone" hidden>
+          <strong>今日复习完成</strong>
+          <span>这些词会在合适的时间再次出现。</span>
+        </div>
+      </section>
       <div class="vocab-empty" id="vocabEmpty" hidden>
         <p>生词本还是空的。<br>阅读时把鼠标悬停在带颜色的词上，点 <em>「加入生词本」</em> 即可收藏。</p>
       </div>
+      <div class="vocab-empty vocab-empty-search" id="vocabSearchEmpty" hidden>
+        <p>没有找到匹配的生词。</p>
+      </div>
       <div class="vocab-list" id="vocabList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Shadowing trainer ──────────────────────────── -->
+<div class="modal-mask" id="shadowModal" hidden>
+  <div class="modal shadow-modal">
+    <header class="modal-head">
+      <div>
+        <div class="modal-kicker">Listen · Repeat · Compare</div>
+        <h2 class="modal-title">跟读训练</h2>
+      </div>
+      <button class="modal-close" id="btnShadowClose" title="关闭 · Esc">✕</button>
+    </header>
+    <div class="modal-body shadow-body">
+      <div class="shadow-stepper" aria-label="训练步骤">
+        <span class="is-active" data-step="model">1 原音</span>
+        <span data-step="record">2 跟读</span>
+        <span data-step="compare">3 对比</span>
+      </div>
+      <blockquote class="shadow-text" id="shadowText"></blockquote>
+      <div class="shadow-state">
+        <span class="shadow-state-dot"></span>
+        <span id="shadowStateText">准备开始</span>
+        <time id="shadowTimer"></time>
+      </div>
+      <button class="shadow-primary" id="shadowPrimary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        播放原音并开始
+      </button>
+      <div class="shadow-compare" id="shadowCompare" hidden>
+        <button class="col-btn" id="btnShadowModel">播放原音</button>
+        <button class="col-btn primary" id="btnShadowMine">播放我的录音</button>
+        <button class="col-btn" id="btnShadowRetry">再读一次</button>
+        <button class="col-btn" id="btnShadowNext">下一段</button>
+      </div>
+      <p class="shadow-privacy">录音仅保留在当前页面，关闭训练后自动删除。</p>
     </div>
   </div>
 </div>
@@ -649,13 +728,6 @@
   let segments = [];
   let player = null;
 
-  const SAMPLE_TITLE = 'The Library at Night';
-  const SAMPLE_TEXT = `There is a peculiar magic to a library after the last visitor has gone. The fluorescent lights hum overhead, a low drone that no one notices in daylight. Shadows pool between the stacks, and the spines of the books seem to lean forward, eager to be noticed. A clandestine conversation begins, one that has, in some form, been going on for centuries.
-
-Borges, who was both a librarian and blind, imagined paradise as a kind of library. He understood that books are not merely repositories of information, but sanctuaries of attention. To trespass gently on the lives of strangers who have long since gone to bed is, in a way, an act of reverence.
-
-The custodian switches off the reading lamps one by one, and the building exhales. In that exhale you can hear, if you listen, the accumulated whispers of every reader who ever sat there. It is, perhaps, the closest thing we have to a congregation of ghosts that is also kind.`;
-
   // ── 分发入口 ───────────────────────────────────────
   async function doParse(text, title) {
     if (mode === 'doc') return parseAndShowDoc(text, title);
@@ -766,6 +838,7 @@ The custodian switches off the reading lamps one by one, and the building exhale
     empty.hidden    = true;
     article.hidden  = false;
     $('#btnRead').disabled = false;
+    $('#btnShadow').disabled = true;
     $('#btnRead').innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> 朗读全文';
     $('#btnClear').hidden  = false;
     transport.classList.remove('show');
@@ -863,6 +936,7 @@ The custodian switches off the reading lamps one by one, and the building exhale
     empty.hidden   = true;
     article.hidden = false;
     $('#btnRead').disabled = false;
+    $('#btnShadow').disabled = false;
     $('#btnClear').hidden  = false;
     syncMobileReadingChrome();
 
@@ -915,6 +989,8 @@ The custodian switches off the reading lamps one by one, and the building exhale
         else player.replay();
       } else if (act === 'next') {
         player.next();
+      } else if (act === 'shadow' && segIdx >= 0) {
+        openShadowing(segIdx);
       } else if (act === 'share' && segIdx >= 0) {
         openShareCard(segments[segIdx].text);
       }
@@ -926,47 +1002,19 @@ The custodian switches off the reading lamps one by one, and the building exhale
     window.__rcLastSource = '';
   }
 
-  // ── Sample / clear ─────────────────────────────────
-  const SAMPLE_DOC = `# The Library at Night · 夜晚的图书馆
-
-> "A library is an idea of order, an act of faith against the night." — *Alberto Manguel*
-
-There is a peculiar **magic** to a library after the last visitor has gone. The fluorescent lights *hum* overhead, a low drone that no one notices in daylight. 一种特别的安静开始浮现。
-
-\`Borges\`，既是图书管理员，又是盲人，他把天堂想象成一座图书馆。He understood that books are not merely **repositories** of information, but *sanctuaries* of attention.
-
-## 几点思考
-
-- 阅读是一种 \`reverence\`
-- 图书馆是 *order* 与 *night* 的对峙
-- A reader's solitude is itself a kind of **conversation**
-
-可以划选任意一句话，让 Follow Me 替你朗读。也可以悬浮在任意带颜色的英文词上看释义。`;
-
-  function loadSample() {
-    if (mode === 'doc') {
-      paste.value = SAMPLE_DOC;
-      $('#btnParse').disabled = false;
-      doParse(SAMPLE_DOC);
-    } else {
-      paste.value = SAMPLE_TEXT;
-      $('#btnParse').disabled = false;
-      doParse(SAMPLE_TEXT, SAMPLE_TITLE);
-      setTimeout(() => player && player.play(), 60);
-    }
-  }
-  $('#btnSample').addEventListener('click', loadSample);
-  $('#btnLoadSample2').addEventListener('click', loadSample);
-
-  $('#btnClear').addEventListener('click', () => {
+  // ── Paste / clear ──────────────────────────────────
+  function resetToPasteInput({ focus = true } = {}) {
     if (player) player.stop();
     stopDocReadAll();
     paste.value = '';
+    $('#urlInput').value = '';
+    window.__rcLastSource = '';
     article.hidden = true;
     empty.hidden   = false;
     $('#statWords').hidden = true;
     $('#statSegs').hidden  = true;
     $('#btnRead').disabled = true;
+    $('#btnShadow').disabled = true;
     $('#btnClear').hidden  = true;
     transport.classList.remove('show');
     docBodyEl.innerHTML = '';
@@ -978,7 +1026,13 @@ There is a peculiar **magic** to a library after the last visitor has gone. The 
       const el = $(`#cnt-${t}`);
       if (el) el.textContent = '—';
     });
-  });
+    $('#btnParse').disabled = true;
+    if (focus) requestAnimationFrame(() => paste.focus());
+  }
+  $('#btnSample').addEventListener('click', () => resetToPasteInput());
+  $('#btnLoadSample2').addEventListener('click', () => resetToPasteInput());
+
+  $('#btnClear').addEventListener('click', () => resetToPasteInput());
 
   paste.addEventListener('input', () => {
     $('#btnParse').disabled = !paste.value.trim();
@@ -1112,6 +1166,7 @@ There is a peculiar **magic** to a library after the last visitor has gone. The 
 
   // 上一次发起的详细查询 token，避免快速跨词时旧请求覆盖新弹窗
   let glossLookupToken = 0;
+  let currentGlossDetail = null;
 
   function hideGloss() {
     gloss.classList.remove('show');
@@ -1152,6 +1207,7 @@ There is a peculiar **magic** to a library after the last visitor has gone. The 
 
   async function showGloss(w) {
     currentWord = w;
+    currentGlossDetail = null;
     const token = ++glossLookupToken;
     const lvl  = w.dataset.level;
     const base = w.dataset.base || w.textContent;
@@ -1192,7 +1248,11 @@ There is a peculiar **magic** to a library after the last visitor has gone. The 
       try {
         const data = await OnlineDict.lookup(base);
         if (token !== glossLookupToken) return;       // 已切换到别的词
+        currentGlossDetail = normalizeDictDetail(data);
         renderGlossDetail(data);
+        if (currentGlossDetail && window.Vocab && await Vocab.has(base)) {
+          await Vocab.update(base, { detail: currentGlossDetail });
+        }
       } catch {
         if (token !== glossLookupToken) return;
         $('#glossLoading').hidden = true;
@@ -1275,6 +1335,30 @@ There is a peculiar **magic** to a library after the last visitor has gone. The 
     $('#glossDetail').hidden = false;
   }
 
+  function normalizeDictDetail(data) {
+    if (!data || data.notFound) return null;
+    const meanings = (data.meanings || []).map(m => ({
+      pos: m.pos || '',
+      defs: (m.defs || [])
+        .filter(d => d && (d.def || d.ex))
+        .slice(0, 3)
+        .map(d => ({
+          def: d.def || '',
+          ex: d.ex || '',
+          syn: Array.isArray(d.syn) ? d.syn.slice(0, 5) : [],
+        })),
+    })).filter(m => m.defs.length);
+    if (!meanings.length && !data.phonetic) return null;
+    return {
+      word: data.word || '',
+      phonetic: data.phonetic || '',
+      audioUS: data.audioUS || '',
+      audioUK: data.audioUK || '',
+      meanings,
+      savedAt: Date.now(),
+    };
+  }
+
   function escapeHtmlSafe(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, c =>
       ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -1319,6 +1403,13 @@ There is a peculiar **magic** to a library after the last visitor has gone. The 
     $('#glossSaveLabel').textContent = saved ? '已收藏 · 移除' : '加入生词本';
   }
 
+  function getWordContext(wordEl) {
+    const segmentText = wordEl.closest('.seg')?.querySelector('p')?.textContent;
+    if (segmentText) return segmentText.trim();
+    const block = wordEl.closest('p, li, blockquote, h1, h2, h3, h4, h5, h6');
+    return block?.textContent?.trim() || '';
+  }
+
   // 点击收藏按钮
   $('#glossSave').addEventListener('click', async () => {
     const w = currentWord;
@@ -1333,13 +1424,12 @@ There is a peculiar **magic** to a library after the last visitor has gone. The 
       toast('已从生词本移除');
     } else {
       // 抓取上下文（所在段落的全文）
-      const segEl  = w.closest('.seg');
-      const ctxEl  = segEl?.querySelector('p');
-      const context = ctxEl ? ctxEl.textContent.trim() : '';
+      const context = getWordContext(w);
       const articleTitle = titleEl.textContent.trim();
       await Vocab.add({
         base, raw: w.textContent,
         level: w.dataset.level, pos: w.dataset.pos, gloss: w.dataset.gloss,
+        detail: currentGlossDetail,
         context, articleTitle,
       });
       article.querySelectorAll(`.word[data-base="${CSS.escape(base)}"]`).forEach(el => el.classList.add('saved'));
@@ -1393,6 +1483,179 @@ There is a peculiar **magic** to a library after the last visitor has gone. The 
   $('#trPrev').addEventListener('click', () => { player?.prev(); setTimeout(syncPlayBtn, 30); });
   $('#trNext').addEventListener('click', () => { player?.next(); setTimeout(syncPlayBtn, 30); });
 
+  // ── 跟读训练：原音 → 录音 → 对比 ───────────────────
+  const shadowModal = $('#shadowModal');
+  let shadowIndex = 0;
+  let shadowStream = null;
+  let shadowRecorder = null;
+  let shadowChunks = [];
+  let shadowRecordingUrl = '';
+  let shadowTimerId = null;
+  let shadowStartedAt = 0;
+  let shadowPhase = 'idle';
+
+  function shadowText() {
+    return segments[shadowIndex]?.text || '';
+  }
+
+  function setShadowStep(step) {
+    $$('.shadow-stepper span').forEach(el => {
+      el.classList.toggle('is-active', el.dataset.step === step);
+      el.classList.toggle('is-done',
+        step === 'record' ? el.dataset.step === 'model' :
+        step === 'compare' ? el.dataset.step !== 'compare' : false
+      );
+    });
+  }
+
+  function setShadowState(phase, message) {
+    shadowPhase = phase;
+    const state = $('.shadow-state');
+    state.dataset.phase = phase;
+    $('#shadowStateText').textContent = message;
+    const primary = $('#shadowPrimary');
+    primary.classList.toggle('is-recording', phase === 'recording');
+    primary.hidden = phase === 'recorded';
+    if (phase === 'recording') {
+      primary.innerHTML = '<span class="shadow-stop-icon"></span> 完成录音';
+    } else {
+      primary.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> 播放原音并开始';
+    }
+  }
+
+  function stopShadowTimer() {
+    clearInterval(shadowTimerId);
+    shadowTimerId = null;
+    $('#shadowTimer').textContent = '';
+  }
+
+  function startShadowTimer() {
+    shadowStartedAt = Date.now();
+    stopShadowTimer();
+    shadowTimerId = setInterval(() => {
+      const elapsed = Math.floor((Date.now() - shadowStartedAt) / 1000);
+      $('#shadowTimer').textContent = `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, '0')}`;
+    }, 200);
+  }
+
+  function discardShadowRecording() {
+    if (shadowRecordingUrl) URL.revokeObjectURL(shadowRecordingUrl);
+    shadowRecordingUrl = '';
+    shadowChunks = [];
+    $('#shadowCompare').hidden = true;
+  }
+
+  async function ensureShadowStream() {
+    if (shadowStream?.active) return shadowStream;
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+      throw new Error('当前浏览器不支持录音');
+    }
+    shadowStream = await navigator.mediaDevices.getUserMedia({
+      audio: {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true,
+      },
+    });
+    return shadowStream;
+  }
+
+  function beginShadowRecording() {
+    shadowChunks = [];
+    const options = MediaRecorder.isTypeSupported?.('audio/webm;codecs=opus')
+      ? { mimeType: 'audio/webm;codecs=opus' } : undefined;
+    shadowRecorder = new MediaRecorder(shadowStream, options);
+    shadowRecorder.ondataavailable = event => {
+      if (event.data?.size) shadowChunks.push(event.data);
+    };
+    shadowRecorder.onstop = () => {
+      stopShadowTimer();
+      const blob = new Blob(shadowChunks, { type: shadowRecorder.mimeType || 'audio/webm' });
+      discardShadowRecording();
+      shadowRecordingUrl = URL.createObjectURL(blob);
+      setShadowStep('compare');
+      setShadowState('recorded', '录音完成，可以对比原音');
+      $('#shadowCompare').hidden = false;
+    };
+    shadowRecorder.start(200);
+    setShadowStep('record');
+    setShadowState('recording', '正在录音，请跟读这一段');
+    startShadowTimer();
+  }
+
+  async function startShadowCycle() {
+    if (!shadowText()) return;
+    try {
+      player?.pause();
+      discardShadowRecording();
+      await ensureShadowStream();
+      setShadowStep('model');
+      setShadowState('model', '正在播放原音，请仔细听');
+      await TTSClient.speak(shadowText(), {
+        rate: config.rate,
+        voice: config.voiceURI || undefined,
+      });
+      if (shadowModal.hidden || shadowPhase !== 'model') return;
+      setShadowState('countdown', '轮到你了');
+      await new Promise(resolve => setTimeout(resolve, 450));
+      if (!shadowModal.hidden && shadowPhase === 'countdown') beginShadowRecording();
+    } catch (err) {
+      setShadowState('idle', '无法开始录音');
+      toast(err.name === 'NotAllowedError' ? '请允许麦克风权限后重试' : err.message);
+    }
+  }
+
+  function stopShadowRecording() {
+    if (shadowRecorder?.state === 'recording') shadowRecorder.stop();
+  }
+
+  function openShadowing(index = player?.currentIndex?.() || 0) {
+    if (!segments.length) return;
+    shadowIndex = Math.max(0, Math.min(index, segments.length - 1));
+    player?.pause();
+    discardShadowRecording();
+    $('#shadowText').textContent = shadowText();
+    setShadowStep('model');
+    setShadowState('idle', `第 ${shadowIndex + 1} / ${segments.length} 段 · 准备开始`);
+    shadowModal.hidden = false;
+    requestAnimationFrame(() => shadowModal.classList.add('show'));
+  }
+
+  function closeShadowing() {
+    if (shadowRecorder?.state === 'recording') {
+      shadowRecorder.onstop = null;
+      shadowRecorder.stop();
+    }
+    shadowPhase = 'closed';
+    TTSClient?.stop();
+    stopShadowTimer();
+    shadowStream?.getTracks().forEach(track => track.stop());
+    shadowStream = null;
+    discardShadowRecording();
+    shadowModal.classList.remove('show');
+    setTimeout(() => { shadowModal.hidden = true; }, 180);
+  }
+
+  $('#btnShadow').addEventListener('click', () => openShadowing());
+  $('#shadowPrimary').addEventListener('click', () => {
+    if (shadowPhase === 'recording') stopShadowRecording();
+    else startShadowCycle();
+  });
+  $('#btnShadowModel').addEventListener('click', () => {
+    TTSClient.speak(shadowText(), { rate: config.rate, voice: config.voiceURI || undefined });
+  });
+  $('#btnShadowMine').addEventListener('click', () => {
+    if (shadowRecordingUrl) new Audio(shadowRecordingUrl).play().catch(() => {});
+  });
+  $('#btnShadowRetry').addEventListener('click', startShadowCycle);
+  $('#btnShadowNext').addEventListener('click', () => {
+    openShadowing((shadowIndex + 1) % segments.length);
+  });
+  $('#btnShadowClose').addEventListener('click', closeShadowing);
+  shadowModal.addEventListener('click', event => {
+    if (event.target === shadowModal) closeShadowing();
+  });
+
   // ── Keyboard shortcuts ──────────────────────────────
   document.addEventListener('keydown', (e) => {
     if (e.target.matches('textarea, input, [contenteditable]')) return;
@@ -1403,9 +1666,34 @@ There is a peculiar **magic** to a library after the last visitor has gone. The 
       const text = selBar.dataset.text;
       if (text) player?.speakText(text);
     }
+    else if (e.key === 'Escape' && !shadowModal.hidden) closeShadowing();
   });
 
   // ── Voice ───────────────────────────────────────────
+  function renderTTSStatus({ state = 'ready', provider = 'checking', message = '' } = {}) {
+    const status = $('#ttsStatus');
+    status.dataset.state = state;
+    status.dataset.provider = provider;
+    $('#ttsStatusText').textContent = message || (
+      provider === 'cloud' ? '云端自然语音' :
+      provider === 'browser' ? '系统备用语音' : '正在检测语音服务'
+    );
+  }
+
+  window.addEventListener('tts:status', event => {
+    renderTTSStatus(event.detail);
+    if (event.detail.state === 'fallback') {
+      toast(event.detail.message || '已切换系统备用语音');
+    }
+  });
+
+  $('#ttsStatus').addEventListener('click', async () => {
+    renderTTSStatus({ state: 'loading', provider: 'checking', message: '正在重新检测' });
+    const ok = await TTSClient.retryAPI().catch(() => false);
+    await populateVoices();
+    toast(ok ? '云端自然语音已恢复' : '暂时使用系统备用语音');
+  });
+
   const AZURE_VOICES = [
     { value: 'en-US-JennyNeural',   label: 'Jenny · 美式女声（推荐）' },
     { value: 'en-US-AriaNeural',    label: 'Aria · 美式女声·新闻腔' },
@@ -1416,10 +1704,13 @@ There is a peculiar **magic** to a library after the last visitor has gone. The 
     { value: 'en-AU-NatashaNeural', label: 'Natasha · 澳式女声' },
   ];
 
+  let voiceLoadToken = 0;
   async function populateVoices() {
+    const token = ++voiceLoadToken;
     const sel = $('#cfgVoice');
-    sel.innerHTML = '';
     const apiOk = window.TTSClient && await TTSClient.isAPIAvailable().catch(() => false);
+    if (token !== voiceLoadToken) return;
+    sel.innerHTML = '';
     if (apiOk) {
       AZURE_VOICES.forEach(v => {
         const o = document.createElement('option');
@@ -1519,11 +1810,14 @@ There is a peculiar **magic** to a library after the last visitor has gone. The 
 
   // ── 生词本 ────────────────────────────────────────────
   const vocabModal = $('#vocabModal');
+  let vocabCache = [];
 
   async function updateVocabCount() {
-    const n = await Vocab.count();
+    const [n, due] = await Promise.all([Vocab.count(), Vocab.dueCount()]);
     $('#vocabCount').textContent = n;
     $('#vocabModalCount').textContent = n;
+    $('#reviewDueCount').textContent = due;
+    $('#btnVocabReview').disabled = due === 0;
   }
   Vocab.init().then(updateVocabCount).catch(() => {});
 
@@ -1680,35 +1974,219 @@ There is a peculiar **magic** to a library after the last visitor has gone. The 
   };
 
   async function openVocab() {
-    const all = await Vocab.getAll();
-    const listEl = $('#vocabList');
-    listEl.innerHTML = '';
-    $('#vocabEmpty').hidden = all.length > 0;
-    all.forEach(w => {
-      const item = document.createElement('div');
-      item.className = 'vocab-item';
-      const color = TIER_COLOR[w.level] || 'var(--ink-3)';
-      const ctxHTML = w.context
-        ? w.context.replace(new RegExp(`\\b(${w.raw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})\\b`, 'i'),
-                           '<mark>$1</mark>')
-        : '';
-      item.innerHTML = `
-        <div class="vocab-head">
-          <span class="vocab-word">${w.base}</span>
-          <span class="vocab-pos">${w.pos || ''}</span>
-          <span class="vocab-level" style="color:${color};border-color:${color};">${TIER_LABEL[w.level] || ''}</span>
-          <span class="vocab-spacer"></span>
-          <button class="vocab-del" data-base="${w.base}" title="移除">✕</button>
-        </div>
-        <div class="vocab-gloss">${w.gloss || ''}</div>
-        ${ctxHTML ? `<div class="vocab-context">${ctxHTML}</div>` : ''}
-        ${w.articleTitle ? `<div class="vocab-source">来源：${w.articleTitle}</div>` : ''}
-      `;
-      listEl.appendChild(item);
-    });
+    vocabCache = await Vocab.getAll();
+    $('#vocabSearch').value = '';
+    exitReview();
+    renderVocabList(vocabCache, '');
     vocabModal.hidden = false;
     requestAnimationFrame(() => vocabModal.classList.add('show'));
   }
+
+  function renderVocabList(all, query) {
+    const filtered = filterVocab(all, query);
+    const listEl = $('#vocabList');
+    listEl.innerHTML = '';
+    $('#vocabEmpty').hidden = all.length > 0;
+    $('#vocabSearchEmpty').hidden = all.length === 0 || filtered.length > 0;
+    filtered.forEach(w => {
+      const item = document.createElement('div');
+      item.className = 'vocab-item';
+      item.dataset.base = w.base;
+      const color = TIER_COLOR[w.level] || 'var(--ink-3)';
+      const ctxHTML = highlightVocabContext(w.context, w.raw);
+      item.innerHTML = `
+        <div class="vocab-head">
+          <span class="vocab-word">${escapeHtmlSafe(w.base)}</span>
+          <span class="vocab-pos">${escapeHtmlSafe(w.pos || '')}</span>
+          <span class="vocab-level" style="color:${color};border-color:${color};">${TIER_LABEL[w.level] || ''}</span>
+          <span class="vocab-audio-slot">${renderVocabSpeak(w)}</span>
+          <span class="vocab-spacer"></span>
+          <button class="vocab-toggle" aria-label="展开详情" aria-expanded="false" title="展开详情"></button>
+          <button class="vocab-del" data-base="${escapeHtmlSafe(w.base)}" title="移除">✕</button>
+        </div>
+        <div class="vocab-gloss">${escapeHtmlSafe(w.gloss || '')}</div>
+        ${renderVocabDetail(w.detail)}
+        ${ctxHTML ? `<div class="vocab-context">${ctxHTML}</div>` : ''}
+        ${w.articleTitle ? `<div class="vocab-source">来源：${escapeHtmlSafe(w.articleTitle)}</div>` : ''}
+        <div class="vocab-review-meta">${formatReviewDue(w)}</div>
+      `;
+      listEl.appendChild(item);
+      hydrateVocabDetail(w, item).catch(() => {});
+    });
+  }
+
+  function formatReviewDue(word) {
+    const due = Number.isFinite(word.dueAt) ? word.dueAt : word.savedAt || Date.now();
+    const delta = due - Date.now();
+    if (delta <= 0) return '今日待复习';
+    const hours = Math.ceil(delta / 3_600_000);
+    if (hours < 24) return `${hours} 小时后复习`;
+    const days = Math.ceil(hours / 24);
+    return `${days} 天后复习 · 已复习 ${word.reviewCount || 0} 次`;
+  }
+
+  function filterVocab(all, query) {
+    const q = normalizeSearch(query);
+    if (!q) return all;
+    return all.filter(w => normalizeSearch(vocabSearchText(w)).includes(q));
+  }
+
+  function normalizeSearch(s) {
+    return String(s || '').trim().toLowerCase();
+  }
+
+  function vocabSearchText(w) {
+    const parts = [
+      w.base, w.raw, w.pos, w.gloss, w.context, w.articleTitle,
+      ...(w.detail?.meanings || []).flatMap(m => [
+        m.pos,
+        ...(m.defs || []).flatMap(d => [d.def, d.ex, ...(d.syn || [])]),
+      ]),
+    ];
+    return parts.filter(Boolean).join(' ');
+  }
+
+  function highlightVocabContext(context, raw) {
+    const safe = escapeHtmlSafe(context || '');
+    const needle = String(raw || '').trim();
+    if (!safe || !needle) return safe;
+    const escapedNeedle = escapeHtmlSafe(needle).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return safe.replace(new RegExp(`\\b(${escapedNeedle})\\b`, 'i'), '<mark>$1</mark>');
+  }
+
+  function speakerIcon(size = 10) {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
+  }
+
+  function renderVocabSpeak(w) {
+    const raw = escapeHtmlSafe(w.base || w.raw || '');
+    return `<button class="vocab-speak" data-text="${raw}" title="TTS 朗读">${speakerIcon()}</button>`;
+  }
+
+  function renderVocabNativeAudio(detail) {
+    const buttons = [];
+    if (detail.audioUS) {
+      buttons.push(`<button class="vocab-audio" data-url="${escapeHtmlSafe(detail.audioUS)}" title="美式发音">${speakerIcon()}<span>US</span></button>`);
+    }
+    if (detail.audioUK) {
+      buttons.push(`<button class="vocab-audio" data-url="${escapeHtmlSafe(detail.audioUK)}" title="英式发音">${speakerIcon()}<span>UK</span></button>`);
+    }
+    return buttons.join('');
+  }
+
+  function renderVocabDetail(detail) {
+    if (!detail || !Array.isArray(detail.meanings) || !detail.meanings.length) {
+      return '<div class="vocab-detail is-loading">正在补全详细释义和例句…</div>';
+    }
+    const blocks = detail.meanings.slice(0, 3).map(m => {
+      const defs = (m.defs || []).slice(0, 3).map(d => `
+        <li>
+          ${d.def ? `<div class="vocab-def">${escapeHtmlSafe(d.def)}</div>` : ''}
+          ${d.ex ? `<div class="vocab-example">
+            <button class="vocab-ex-speak" data-text="${escapeHtmlSafe(d.ex)}" title="朗读例句">${speakerIcon()}</button>
+            <span>"${escapeHtmlSafe(d.ex)}"</span>
+          </div>` : ''}
+        </li>
+      `).join('');
+      return `
+        <div class="vocab-detail-block">
+          ${m.pos ? `<div class="vocab-detail-pos">${escapeHtmlSafe(m.pos)}</div>` : ''}
+          <ol>${defs}</ol>
+        </div>
+      `;
+    }).join('');
+    return `
+      <div class="vocab-detail">
+        ${(detail.phonetic || detail.audioUS || detail.audioUK) ? `<div class="vocab-detail-top">
+          ${detail.phonetic ? `<div class="vocab-phonetic">${escapeHtmlSafe(detail.phonetic)}</div>` : '<div></div>'}
+          <div class="vocab-native-audio">${renderVocabNativeAudio(detail)}</div>
+        </div>` : ''}
+        ${blocks}
+      </div>
+    `;
+  }
+
+  async function hydrateVocabDetail(w, item) {
+    if (w.detail || !window.OnlineDict || !window.Vocab) return;
+    const data = await OnlineDict.lookup(w.base);
+    const detail = normalizeDictDetail(data);
+    if (!detail) {
+      const loading = item.querySelector('.vocab-detail.is-loading');
+      if (loading) loading.textContent = '暂无更详细释义';
+      return;
+    }
+    await Vocab.update(w.base, { detail });
+    const cached = vocabCache.find(x => x.base === w.base);
+    if (cached) cached.detail = detail;
+    const old = item.querySelector('.vocab-detail');
+    if (old) old.outerHTML = renderVocabDetail(detail);
+  }
+
+  let reviewQueue = [];
+  let reviewIndex = 0;
+
+  function setVocabListVisible(visible) {
+    $('.vocab-search-wrap').hidden = !visible;
+    $('#vocabList').hidden = !visible;
+    $('#vocabEmpty').hidden = !visible || vocabCache.length > 0;
+    $('#vocabSearchEmpty').hidden = true;
+    $('#reviewPanel').hidden = visible;
+  }
+
+  function renderReviewCard() {
+    const word = reviewQueue[reviewIndex];
+    $('#reviewProgress').textContent = `${Math.min(reviewIndex + 1, reviewQueue.length)} / ${reviewQueue.length}`;
+    $('#reviewCard').hidden = !word;
+    $('#reviewDone').hidden = !!word;
+    if (!word) {
+      $('#reviewProgress').textContent = `${reviewQueue.length} / ${reviewQueue.length}`;
+      updateVocabCount();
+      return;
+    }
+    $('#reviewWord').textContent = word.base;
+    $('#reviewGloss').textContent = [word.pos, word.gloss].filter(Boolean).join(' · ');
+    $('#reviewContext').innerHTML = highlightVocabContext(word.context, word.raw || word.base);
+    $('#reviewAnswer').hidden = true;
+    $('#btnReviewReveal').hidden = false;
+  }
+
+  async function startReview() {
+    reviewQueue = await Vocab.getDue(30);
+    reviewIndex = 0;
+    if (!reviewQueue.length) {
+      toast('今天没有待复习的词');
+      return;
+    }
+    setVocabListVisible(false);
+    renderReviewCard();
+  }
+
+  function exitReview() {
+    reviewQueue = [];
+    reviewIndex = 0;
+    setVocabListVisible(true);
+  }
+
+  $('#btnVocabReview').addEventListener('click', startReview);
+  $('#btnReviewExit').addEventListener('click', () => {
+    exitReview();
+    renderVocabList(vocabCache, $('#vocabSearch').value);
+  });
+  $('#btnReviewReveal').addEventListener('click', () => {
+    $('#reviewAnswer').hidden = false;
+    $('#btnReviewReveal').hidden = true;
+  });
+  $('#reviewPanel').addEventListener('click', async event => {
+    const button = event.target.closest('[data-rating]');
+    if (!button) return;
+    const word = reviewQueue[reviewIndex];
+    if (!word) return;
+    await Vocab.review(word.base, button.dataset.rating);
+    const cached = vocabCache.find(item => item.base === word.base);
+    if (cached) Object.assign(cached, await Vocab.get(word.base));
+    reviewIndex += 1;
+    renderReviewCard();
+  });
 
   function closeVocab() {
     vocabModal.classList.remove('show');
@@ -1717,13 +2195,72 @@ There is a peculiar **magic** to a library after the last visitor has gone. The 
 
   $('#btnVocab').addEventListener('click', openVocab);
   $('#btnVocabClose').addEventListener('click', closeVocab);
+  $('#vocabSearch').addEventListener('input', (e) => {
+    renderVocabList(vocabCache, e.target.value);
+  });
   vocabModal.addEventListener('click', (e) => { if (e.target === vocabModal) closeVocab(); });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !vocabModal.hidden) closeVocab();
   });
 
-  // 删除单条
+  // 生词本操作：发音 / 朗读例句 / 删除
+  function setVocabItemOpen(item, open) {
+    if (!item) return;
+    item.classList.toggle('is-open', open);
+    const btn = item.querySelector('.vocab-toggle');
+    if (btn) {
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.setAttribute('aria-label', open ? '收起详情' : '展开详情');
+      btn.title = open ? '收起详情' : '展开详情';
+    }
+  }
+
+  $('#vocabList').addEventListener('mouseover', (e) => {
+    const item = e.target.closest('.vocab-item');
+    if (!item || !$('#vocabList').contains(item)) return;
+    setVocabItemOpen(item, true);
+  });
+  $('#vocabList').addEventListener('mouseout', (e) => {
+    const item = e.target.closest('.vocab-item');
+    if (!item || !$('#vocabList').contains(item)) return;
+    if (e.relatedTarget && item.contains(e.relatedTarget)) return;
+    setVocabItemOpen(item, false);
+  });
+
   $('#vocabList').addEventListener('click', async (e) => {
+    const toggleBtn = e.target.closest('.vocab-toggle');
+    if (toggleBtn) {
+      e.stopPropagation();
+      const item = toggleBtn.closest('.vocab-item');
+      const open = !item.classList.contains('is-open');
+      setVocabItemOpen(item, open);
+      return;
+    }
+
+    const audioBtn = e.target.closest('.vocab-audio');
+    if (audioBtn) {
+      e.stopPropagation();
+      const url = audioBtn.dataset.url;
+      if (!url || !window.OnlineDict) return;
+      audioBtn.classList.add('is-playing');
+      OnlineDict.playAudio(url).catch(() => {}).finally(() => {
+        audioBtn.classList.remove('is-playing');
+      });
+      return;
+    }
+
+    const speakBtn = e.target.closest('.vocab-speak, .vocab-ex-speak');
+    if (speakBtn) {
+      e.stopPropagation();
+      const text = speakBtn.dataset.text || '';
+      if (!text || !window.TTSClient) return;
+      speakBtn.classList.add('is-playing');
+      TTSClient.speak(text).catch(() => {}).finally(() => {
+        speakBtn.classList.remove('is-playing');
+      });
+      return;
+    }
+
     const b = e.target.closest('.vocab-del');
     if (!b) return;
     const base = b.dataset.base;
