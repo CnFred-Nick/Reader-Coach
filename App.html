@@ -32,11 +32,11 @@
 
     <!-- Segment counter (visible after parse) -->
     <div class="rail-block" id="statWords" hidden>
-      <div class="rail-label">Reading</div>
+      <div class="rail-label">阅读进度</div>
       <div class="reading-big" id="railSegPos">
         <span id="railCur">01</span><span class="total"> / <span id="railTotal">01</span></span>
       </div>
-      <div class="reading-sub">segment</div>
+      <div class="reading-sub">当前段落</div>
     </div>
 
     <!-- Hidden 兼容元素：Pace / Gap UI 已移除，JS 默认值仍可用 -->
@@ -51,51 +51,57 @@
       <span id="cfgGapLabel">150ms</span>
     </div>
 
-    <!-- Vocabulary：合并 Difficulty(统计) + Threshold(筛选) -->
-    <div class="rail-block">
-      <div class="rail-label">Vocabulary</div>
-      <div class="vocab-tier-list" id="cfgThreshold" role="radiogroup">
-        <button class="vt-row on" data-th="cet4" role="radio" aria-checked="true">
-          <span class="vt-circle" style="color:var(--cet4);border-color:var(--cet4);">4</span>
-          <span class="vt-name">CET-4</span>
-          <span class="vt-count" id="cnt-cet4">—</span>
-        </button>
-        <button class="vt-row" data-th="cet6" role="radio" aria-checked="false">
-          <span class="vt-circle" style="color:var(--cet6);border-color:var(--cet6);">6</span>
-          <span class="vt-name">CET-6</span>
-          <span class="vt-count" id="cnt-cet6">—</span>
-        </button>
-        <button class="vt-row" data-th="kaoyan" role="radio" aria-checked="false">
-          <span class="vt-circle" style="color:var(--kaoyan);border-color:var(--kaoyan);">研</span>
-          <span class="vt-name">考研</span>
-          <span class="vt-count" id="cnt-kaoyan">—</span>
-        </button>
-        <button class="vt-row" data-th="ielts" role="radio" aria-checked="false">
-          <span class="vt-circle" style="color:var(--ielts);border-color:var(--ielts);">雅</span>
-          <span class="vt-name">雅思</span>
-          <span class="vt-count" id="cnt-ielts">—</span>
-        </button>
-        <button class="vt-row" data-th="gre" role="radio" aria-checked="false">
-          <span class="vt-circle" style="color:var(--gre);border-color:var(--gre);">G</span>
-          <span class="vt-name">GRE</span>
-          <span class="vt-count" id="cnt-gre">—</span>
-        </button>
+    <section class="rail-section">
+      <div class="rail-label">阅读设置</div>
+      <div class="setting-row">
+        <span class="setting-name">正文字号</span>
+        <div class="font-stepper" aria-label="调整正文字号">
+          <button id="fontDecrease" title="减小字号" aria-label="减小字号">−</button>
+          <output id="fontSizeValue">21</output>
+          <button id="fontIncrease" title="增大字号" aria-label="增大字号">＋</button>
+        </div>
       </div>
-      <div class="vt-note">点选 = 只标记此级别及以上</div>
-    </div>
+      <label class="setting-stack" for="cfgVoice">
+        <span class="setting-name">朗读音色</span>
+        <select id="cfgVoice" class="rail-select"></select>
+      </label>
+      <details class="rail-disclosure">
+        <summary>
+          <span>难词标记</span>
+          <span class="disclosure-hint" id="thresholdSummary">CET-4+</span>
+        </summary>
+        <div class="vocab-tier-list" id="cfgThreshold" role="radiogroup">
+          <button class="vt-row on" data-th="cet4" role="radio" aria-checked="true">
+            <span class="vt-circle" style="color:var(--cet4);border-color:var(--cet4);">4</span>
+            <span class="vt-name">CET-4</span>
+            <span class="vt-count" id="cnt-cet4">—</span>
+          </button>
+          <button class="vt-row" data-th="cet6" role="radio" aria-checked="false">
+            <span class="vt-circle" style="color:var(--cet6);border-color:var(--cet6);">6</span>
+            <span class="vt-name">CET-6</span>
+            <span class="vt-count" id="cnt-cet6">—</span>
+          </button>
+          <button class="vt-row" data-th="kaoyan" role="radio" aria-checked="false">
+            <span class="vt-circle" style="color:var(--kaoyan);border-color:var(--kaoyan);">研</span>
+            <span class="vt-name">考研</span>
+            <span class="vt-count" id="cnt-kaoyan">—</span>
+          </button>
+          <button class="vt-row" data-th="ielts" role="radio" aria-checked="false">
+            <span class="vt-circle" style="color:var(--ielts);border-color:var(--ielts);">雅</span>
+            <span class="vt-name">雅思</span>
+            <span class="vt-count" id="cnt-ielts">—</span>
+          </button>
+          <button class="vt-row" data-th="gre" role="radio" aria-checked="false">
+            <span class="vt-circle" style="color:var(--gre);border-color:var(--gre);">G</span>
+            <span class="vt-name">GRE</span>
+            <span class="vt-count" id="cnt-gre">—</span>
+          </button>
+        </div>
+      </details>
+    </section>
 
-    <!-- Voice -->
-    <div class="rail-block">
-      <div class="rail-label">Voice</div>
-      <select id="cfgVoice" class="rail-select"></select>
-      <button class="tts-status" id="ttsStatus" type="button" title="点击重新检测语音服务">
-        <span class="tts-status-dot"></span>
-        <span id="ttsStatusText">正在检测语音服务</span>
-      </button>
-    </div>
-
-    <!-- Actions -->
-    <div class="rail-block">
+    <section class="rail-section">
+      <div class="rail-label">学习工具</div>
       <button class="rail-btn" id="btnSample">粘贴文章</button>
       <button class="rail-btn" id="btnVocab">
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:6px;"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
@@ -110,29 +116,30 @@
         <span id="themeLabel">深色模式</span>
       </button>
       <button class="rail-btn clear" id="btnClear" hidden>清空文章</button>
-    </div>
+    </section>
 
     <!-- Stats (hidden elements kept for JS compat) -->
-    <div class="rail-block" id="statSegs" hidden>
-      <div class="rail-label">Stats</div>
+    <section class="rail-section rail-progress">
+      <div class="rail-label">学习进度</div>
+      <div id="statSegs" hidden>
       <div class="rail-stat-row">
         <span id="statTotal">0</span> 词 ·
         <span id="statSegN">0</span> 段 ·
         <span id="statFlagN">0</span> 难词
       </div>
-    </div>
-    <div id="statFlag" hidden></div>
+      </div>
+      <div id="statFlag" hidden></div>
 
-    <!-- Streak badge -->
-    <button class="streak-badge" id="streakBadge" title="今日打卡 · 查看详情">
-      <span class="streak-flame" id="streakFlame">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 0.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5 0.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/></svg>
-      </span>
-      <span class="streak-text">
-        <span class="streak-num"><span id="streakDays">0</span> 天</span>
-        <span class="streak-sub" id="streakSub">今日 0 / 5 分</span>
-      </span>
-    </button>
+      <button class="streak-badge" id="streakBadge" title="今日打卡 · 查看详情">
+        <span class="streak-flame" id="streakFlame">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 0.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5 0.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/></svg>
+        </span>
+        <span class="streak-text">
+          <span class="streak-num"><span id="streakDays">0</span> 天</span>
+          <span class="streak-sub" id="streakSub">今日 0 / 5 分</span>
+        </span>
+      </button>
+    </section>
 
     <!-- Quote -->
     <div class="rail-quote">
@@ -175,7 +182,6 @@
           placeholder="或在这里直接粘贴英文文本…"></textarea>
         <div class="paste-foot">
           <span class="hint">无注册 · 无需登录 · 文本不离开你的浏览器</span>
-          <button class="col-btn" id="btnLoadSample2">粘贴文章</button>
           <button class="col-btn primary" id="btnParse" disabled>
             <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
             <span id="btnParseLabel">解析并朗读</span>
@@ -294,6 +300,10 @@
     <span class="track"><span id="trTrack"></span></span>
     <span class="pos" id="trTime">0:00</span>
   </div>
+  <button class="tts-status transport-status" id="ttsStatus" type="button" title="点击重新检测语音服务">
+    <span class="tts-status-dot"></span>
+    <span id="ttsStatusText">正在检测语音服务</span>
+  </button>
 </div>
 
 <!-- ── Share card modal ───────────────────────────── -->
@@ -370,9 +380,6 @@
         <h2 class="modal-title">生词本 <span class="modal-count" id="vocabModalCount">0</span></h2>
       </div>
       <div class="modal-actions">
-        <button class="col-btn primary" id="btnVocabReview">
-          今日复习 <span class="review-due-count" id="reviewDueCount">0</span>
-        </button>
         <button class="col-btn" id="btnVocabExport">导出 JSON</button>
         <label class="col-btn" for="vocabImportInput" style="cursor:pointer;">导入 JSON</label>
         <input type="file" id="vocabImportInput" accept=".json,application/json" hidden />
@@ -380,6 +387,12 @@
         <button class="modal-close" id="btnVocabClose" title="关闭 · Esc">✕</button>
       </div>
     </header>
+    <div class="vocab-tabs" id="vocabTabs" role="tablist">
+      <button class="on" id="btnVocabAll" data-vocab-tab="all" role="tab" aria-selected="true">全部生词</button>
+      <button id="btnVocabReview" data-vocab-tab="review" role="tab" aria-selected="false">
+        今日复习 <span class="review-due-count" id="reviewDueCount">0</span>
+      </button>
+    </div>
     <div class="modal-body">
       <div class="vocab-search-wrap">
         <input id="vocabSearch" class="vocab-search" type="search" placeholder="搜索英文 / 中文释义 / 例句" autocomplete="off" />
@@ -387,7 +400,7 @@
       <section class="review-panel" id="reviewPanel" hidden>
         <div class="review-progress">
           <span id="reviewProgress">1 / 1</span>
-          <button class="review-exit" id="btnReviewExit">返回生词本</button>
+          <span>今日复习</span>
         </div>
         <div class="review-card" id="reviewCard">
           <div class="review-prompt">看到这个词，你还记得吗？</div>
@@ -720,10 +733,27 @@
 
   // ── Config ─────────────────────────────────────────
   const config = Object.assign(
-    { rate: 1.0, gap: 100, voiceURI: '', threshold: 'cet4' },
+    { rate: 1.0, gap: 100, voiceURI: '', threshold: 'cet4', fontSize: 21 },
     JSON.parse(localStorage.getItem('rc-config') || '{}')
   );
   const saveConfig = () => localStorage.setItem('rc-config', JSON.stringify(config));
+
+  function applyReaderFontSize(size) {
+    config.fontSize = Math.max(16, Math.min(28, Number(size) || 21));
+    document.documentElement.style.setProperty('--reader-font-size', `${config.fontSize}px`);
+    $('#fontSizeValue').textContent = config.fontSize;
+    $('#fontDecrease').disabled = config.fontSize <= 16;
+    $('#fontIncrease').disabled = config.fontSize >= 28;
+  }
+  applyReaderFontSize(config.fontSize);
+  $('#fontDecrease').addEventListener('click', () => {
+    applyReaderFontSize(config.fontSize - 1);
+    saveConfig();
+  });
+  $('#fontIncrease').addEventListener('click', () => {
+    applyReaderFontSize(config.fontSize + 1);
+    saveConfig();
+  });
 
   let segments = [];
   let player = null;
@@ -974,24 +1004,30 @@
     // Click segment to jump
     segsEl.querySelectorAll('.seg').forEach((el, i) => {
       el.addEventListener('click', (e) => {
-        if (e.target.closest('.btn-tail') || e.target.closest('.word')) return;
+        if (e.target.closest('.seg-tail') || e.target.closest('.word')) return;
         player.jumpTo(i);
       });
     });
     // Tail buttons
     segsEl.addEventListener('click', (e) => {
-      const b = e.target.closest('.btn-tail');
+      const b = e.target.closest('[data-act]');
       if (!b) return;
       const act = b.dataset.act;
       const segIdx = parseInt(b.closest('.seg')?.dataset.idx ?? '-1', 10);
       if (act === 'replay') {
         if (segIdx >= 0) player.jumpTo(segIdx);
         else player.replay();
-      } else if (act === 'next') {
-        player.next();
       } else if (act === 'shadow' && segIdx >= 0) {
         openShadowing(segIdx);
+      } else if (act === 'more') {
+        const menu = b.parentElement.querySelector('.seg-more-menu');
+        const open = menu.hidden;
+        segsEl.querySelectorAll('.seg-more-menu').forEach(other => { other.hidden = true; });
+        segsEl.querySelectorAll('[data-act="more"]').forEach(other => other.setAttribute('aria-expanded', 'false'));
+        menu.hidden = !open;
+        b.setAttribute('aria-expanded', open ? 'true' : 'false');
       } else if (act === 'share' && segIdx >= 0) {
+        b.closest('.seg-more-menu').hidden = true;
         openShareCard(segments[segIdx].text);
       }
     });
@@ -1030,7 +1066,6 @@
     if (focus) requestAnimationFrame(() => paste.focus());
   }
   $('#btnSample').addEventListener('click', () => resetToPasteInput());
-  $('#btnLoadSample2').addEventListener('click', () => resetToPasteInput());
 
   $('#btnClear').addEventListener('click', () => resetToPasteInput());
 
@@ -1482,6 +1517,11 @@
   $('#trPlay').addEventListener('click', () => { player?.toggle(); syncPlayBtn(); });
   $('#trPrev').addEventListener('click', () => { player?.prev(); setTimeout(syncPlayBtn, 30); });
   $('#trNext').addEventListener('click', () => { player?.next(); setTimeout(syncPlayBtn, 30); });
+  document.addEventListener('click', event => {
+    if (event.target.closest('.seg-tail')) return;
+    segsEl.querySelectorAll('.seg-more-menu').forEach(menu => { menu.hidden = true; });
+    segsEl.querySelectorAll('[data-act="more"]').forEach(button => button.setAttribute('aria-expanded', 'false'));
+  });
 
   // ── 跟读训练：原音 → 录音 → 对比 ───────────────────
   const shadowModal = $('#shadowModal');
@@ -1778,6 +1818,7 @@
       x.setAttribute('aria-checked', on ? 'true' : 'false');
     });
     config.threshold = b.dataset.th;
+    $('#thresholdSummary').textContent = `${TIER_LABEL[config.threshold]}+`;
     saveConfig();
     if (article && !article.hidden) {
       Reader.applyThreshold(article, config.threshold);
@@ -1793,6 +1834,7 @@
     x.classList.toggle('on', on);
     x.setAttribute('aria-checked', on ? 'true' : 'false');
   });
+  $('#thresholdSummary').textContent = `${TIER_LABEL[config.threshold]}+`;
   syncPaceChips();
 
   // ── Toast helper ────────────────────────────────────
@@ -1817,7 +1859,7 @@
     $('#vocabCount').textContent = n;
     $('#vocabModalCount').textContent = n;
     $('#reviewDueCount').textContent = due;
-    $('#btnVocabReview').disabled = due === 0;
+    $('#btnVocabReview').classList.toggle('has-due', due > 0);
   }
   Vocab.init().then(updateVocabCount).catch(() => {});
 
@@ -2133,6 +2175,14 @@
     $('#reviewPanel').hidden = visible;
   }
 
+  function syncVocabTabs(active) {
+    $$('#vocabTabs [data-vocab-tab]').forEach(button => {
+      const on = button.dataset.vocabTab === active;
+      button.classList.toggle('on', on);
+      button.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  }
+
   function renderReviewCard() {
     const word = reviewQueue[reviewIndex];
     $('#reviewProgress').textContent = `${Math.min(reviewIndex + 1, reviewQueue.length)} / ${reviewQueue.length}`;
@@ -2153,10 +2203,7 @@
   async function startReview() {
     reviewQueue = await Vocab.getDue(30);
     reviewIndex = 0;
-    if (!reviewQueue.length) {
-      toast('今天没有待复习的词');
-      return;
-    }
+    syncVocabTabs('review');
     setVocabListVisible(false);
     renderReviewCard();
   }
@@ -2164,11 +2211,12 @@
   function exitReview() {
     reviewQueue = [];
     reviewIndex = 0;
+    syncVocabTabs('all');
     setVocabListVisible(true);
   }
 
   $('#btnVocabReview').addEventListener('click', startReview);
-  $('#btnReviewExit').addEventListener('click', () => {
+  $('#btnVocabAll').addEventListener('click', () => {
     exitReview();
     renderVocabList(vocabCache, $('#vocabSearch').value);
   });
@@ -2747,7 +2795,9 @@
   // 点击左栏内的按钮后自动关闭抽屉
   $('.rail-left').addEventListener('click', (e) => {
     if (window.innerWidth > 860) return;
-    if (e.target.closest('button, a')) toggleDrawer(false);
+    if (e.target.closest('.folio, #btnSample, #btnVocab, #btnArticles, #btnTheme, #btnClear')) {
+      toggleDrawer(false);
+    }
   });
 
   paste.focus();

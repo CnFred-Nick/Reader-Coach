@@ -133,22 +133,21 @@ function renderArticle(rawText, opts = {}) {
       <span class="seg-num">${i + 1}.</span>
       <p></p>
       <div class="seg-tail">
-        <button class="btn-tail" data-act="replay">
+        <button class="btn-tail seg-tool" data-act="replay" title="重读本段" aria-label="重读本段">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>
-          重读本段
         </button>
-        <button class="btn-tail" data-act="shadow">
+        <button class="btn-tail seg-tool" data-act="shadow" title="跟读训练" aria-label="跟读训练">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3M8 22h8"/></svg>
-          跟读训练
         </button>
-        <button class="btn-tail" data-act="share">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
-          生成卡片
+        <button class="btn-tail seg-tool" data-act="more" title="更多操作" aria-label="更多操作" aria-expanded="false">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
         </button>
-        <button class="btn-tail primary" data-act="next">
-          继续整篇
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </button>
+        <div class="seg-more-menu" hidden>
+          <button data-act="share">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+            生成朗读卡片
+          </button>
+        </div>
       </div>
     `;
     const p = segEl.querySelector('p');
